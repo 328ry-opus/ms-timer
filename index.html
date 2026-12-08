@@ -1,0 +1,2855 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>モーニングセミナー開始前モニター</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1222'/%3E%3Ccircle cx='16' cy='16' r='10' fill='none' stroke='%23f3c766' stroke-width='2'/%3E%3Cpath d='M16 10v6l4 2' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' fill='none'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300..700&family=Noto+Sans+JP:wght@400..900&display=swap" />
+  <style>
+    /* Hairline colours are registered so the "5 minutes left" glow can fade in smoothly */
+    @property --hl-top {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: rgba(255, 255, 255, 0.22);
+    }
+
+    @property --hl-bottom {
+      syntax: "<color>";
+      inherits: true;
+      initial-value: rgba(255, 255, 255, 0.06);
+    }
+
+    :root {
+      --ink: #05080f;
+      --navy-950: #070b16;
+      --navy-900: #0b1222;
+      --navy-850: #0f182b;
+      --navy-800: #152036;
+      --glass-top: rgba(21, 29, 49, 0.80);
+      --glass-bottom: rgba(7, 11, 21, 0.88);
+      --line: rgba(255, 255, 255, 0.10);
+      --line-strong: rgba(255, 255, 255, 0.18);
+      --text: #ffffff;
+      --text-2: rgba(236, 240, 248, 0.82);
+      --text-3: rgba(214, 222, 238, 0.60);
+      --text-4: rgba(214, 222, 238, 0.42);
+      --champagne: #ecd6a8;
+      --gold: #f3c766;
+      --gold-bright: #f8d688;
+      --mint: #6ee7b7;
+      --sky: #8cc8f5;
+      --danger: #f87171;
+      --radius-xl: 28px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --font-jp: "Noto Sans JP", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "BIZ UDPGothic", Meiryo, system-ui, sans-serif;
+      --font-num: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, "Hiragino Sans", "Noto Sans JP", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--ink);
+      color: var(--text);
+      font-family: var(--font-jp);
+      color-scheme: dark;
+      touch-action: manipulation;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    .icon {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* Numerals: Inter with tabular figures, laid out in fixed-width cells so nothing shifts */
+    .num {
+      font-family: var(--font-num);
+      font-optical-sizing: auto;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum" 1, "lnum" 1, "case" 1;
+    }
+
+    .digits {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .digits .d {
+      display: inline-block;
+      width: 0.65em; /* Inter tabular figure advance is 0.645em */
+      text-align: center;
+    }
+
+    .digits .c {
+      display: inline-block;
+      width: 0.3em;
+      text-align: center;
+    }
+
+    .palt {
+      font-feature-settings: "palt" 1;
+    }
+
+    /* Full-perimeter gradient hairline (brighter at the top edge) */
+    .hairline::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      pointer-events: none;
+      background: linear-gradient(180deg, var(--hl-top), var(--hl-bottom));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+    }
+
+    /* Stage: full-viewport Google Slides container */
+    .stage {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100dvh;
+      background: #000;
+      z-index: 1;
+    }
+
+    .slide-frame {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      background: #000;
+    }
+
+    .stage-empty {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 32px;
+      background:
+        radial-gradient(60% 50% at 50% 35%, rgba(232, 201, 138, 0.08), rgba(11, 16, 32, 0) 70%),
+        linear-gradient(180deg, #0d1426 0%, #070b15 100%);
+      text-align: center;
+    }
+
+    .stage-empty.visible {
+      display: flex;
+    }
+
+    .stage-empty-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-primary);
+      font-feature-settings: "palt";
+    }
+
+    .stage-empty-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+
+    /* ---------- Countdown HUD ---------- */
+    .hud {
+      --hl-top: rgba(255, 255, 255, 0.24);
+      --hl-bottom: rgba(255, 255, 255, 0.06);
+      position: fixed;
+      z-index: 20;
+      display: grid;
+      grid-template-columns: auto 1px auto;
+      align-items: center;
+      column-gap: 16px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, var(--glass-top), var(--glass-bottom));
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40), 0 2px 8px rgba(0, 0, 0, 0.22);
+      transition:
+        --hl-top 1.6s ease,
+        --hl-bottom 1.6s ease,
+        box-shadow 1.6s ease,
+        opacity 0.3s ease,
+        transform 0.3s ease;
+      user-select: none;
+    }
+
+    .hud.pos-br { right: 20px; bottom: 20px; }
+    .hud.pos-bl { left: 20px; bottom: 20px; }
+    .hud.pos-tr { right: 20px; top: 20px; }
+    .hud.pos-tl { left: 20px; top: 20px; }
+    .hud.hidden { opacity: 0; pointer-events: none; transform: translateY(8px); }
+
+    .hud.is-soon {
+      --hl-top: rgba(248, 214, 136, 0.90);
+      --hl-bottom: rgba(248, 214, 136, 0.22);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40), 0 0 30px rgba(243, 199, 102, 0.16);
+    }
+
+    .hud.is-final {
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.40), 0 0 40px rgba(243, 199, 102, 0.28);
+    }
+
+    .hud-block {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-block-remaining {
+      gap: 12px;
+    }
+
+    .hud-label {
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.25;
+      letter-spacing: 0.12em;
+      color: var(--text-3);
+      white-space: nowrap;
+      font-feature-settings: "palt" 1;
+    }
+
+    /* "06:30 / 開始まで" stacked in two small lines so the HUD stays one row tall */
+    .hud-label-stack {
+      white-space: pre-line;
+      text-align: right;
+      min-width: 54px;
+      letter-spacing: 0.1em;
+    }
+
+    .hud-now {
+      font-size: 22px;
+      font-weight: 400;
+      line-height: 32px;
+      height: 32px;
+      color: var(--text-2);
+    }
+
+    .hud-remaining {
+      font-size: 32px;
+      font-weight: 500;
+      line-height: 32px;
+      height: 32px;
+      min-width: 93px; /* MM:SS in fixed cells; 開催中 / 待機中 fit inside */
+      justify-content: flex-end;
+      color: var(--text);
+      transition: color 1.6s ease;
+    }
+
+    .hud-remaining.is-word {
+      font-family: var(--font-jp);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      font-feature-settings: "palt" 1;
+    }
+
+    .hud.is-soon .hud-remaining {
+      color: var(--gold-bright);
+    }
+
+    .hud-divider {
+      width: 1px;
+      height: 28px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0));
+    }
+
+    .hud.is-soon .hud-divider {
+      background: linear-gradient(180deg, rgba(248, 214, 136, 0), rgba(248, 214, 136, 0.55), rgba(248, 214, 136, 0));
+    }
+
+    .hud-demo-pill {
+      position: absolute;
+      right: 0;
+      bottom: calc(100% + 8px);
+      display: none;
+      align-items: center;
+      gap: 8px;
+      height: 28px;
+      padding: 0 12px;
+      border-radius: 999px;
+      background: rgba(7, 11, 21, 0.84);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(12px);
+      color: var(--text-2);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      font-feature-settings: "palt" 1;
+    }
+
+    .hud.is-demo .hud-demo-pill { display: inline-flex; }
+    .hud.pos-tr .hud-demo-pill,
+    .hud.pos-tl .hud-demo-pill { bottom: auto; top: calc(100% + 8px); }
+    .hud.pos-bl .hud-demo-pill,
+    .hud.pos-tl .hud-demo-pill { right: auto; left: 0; }
+
+    .hud-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--sky);
+      box-shadow: 0 0 0 3px rgba(140, 200, 245, 0.18);
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(0.66); }
+    }
+
+    /* ---------- Announcement overlay ---------- */
+    .announce-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(ellipse 80% 70% at 50% 46%, rgba(6, 9, 18, 0.46), rgba(3, 5, 11, 0.80));
+      -webkit-backdrop-filter: blur(10px) saturate(110%);
+      backdrop-filter: blur(10px) saturate(110%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.55s var(--ease-out), visibility 0s linear 0.55s;
+    }
+
+    .announce-backdrop.visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transition: opacity 0.55s var(--ease-out), visibility 0s linear 0s;
+    }
+
+    .announce-card {
+      --hl-top: rgba(244, 220, 170, 0.92);
+      --hl-bottom: rgba(244, 220, 170, 0.14);
+      position: relative;
+      width: min(1320px, 92vw);
+      max-height: calc(100dvh - 48px);
+      padding: clamp(30px, 3.4vw, 60px) clamp(30px, 4.2vw, 76px) clamp(30px, 3.2vw, 56px);
+      border-radius: var(--radius-xl);
+      background:
+        radial-gradient(110% 70% at 50% -18%, rgba(255, 228, 176, 0.13), rgba(255, 228, 176, 0) 62%),
+        linear-gradient(180deg, rgba(22, 30, 52, 0.88), rgba(7, 11, 21, 0.94));
+      -webkit-backdrop-filter: blur(28px) saturate(150%);
+      backdrop-filter: blur(28px) saturate(150%);
+      box-shadow: 0 48px 120px rgba(0, 0, 0, 0.55), 0 12px 36px rgba(0, 0, 0, 0.35);
+      transform: translateY(26px) scale(0.985);
+      transition: transform 0.8s var(--ease-out);
+    }
+
+    .announce-backdrop.visible .announce-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .announce-frame {
+      position: absolute;
+      inset: 10px;
+      border-radius: calc(var(--radius-xl) - 10px);
+      box-shadow: 0 0 0 1px rgba(236, 214, 168, 0.12);
+      pointer-events: none;
+    }
+
+    .announce-head {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-height: 44px;
+      padding-right: 64px;
+      margin-bottom: clamp(20px, 2.6vw, 44px);
+    }
+
+    .announce-mark {
+      width: 7px;
+      height: 7px;
+      flex-shrink: 0;
+      background: var(--champagne);
+      transform: rotate(45deg);
+    }
+
+    .announce-org {
+      font-size: clamp(14px, 1.15vw, 19px);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+      color: rgba(240, 222, 184, 0.92);
+      font-feature-settings: "palt" 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .announce-main {
+      display: grid;
+      grid-template-columns: auto 1px minmax(0, 1fr);
+      align-items: center;
+      column-gap: clamp(28px, 3.6vw, 64px);
+    }
+
+    .announce-count {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: clamp(6px, 0.8vw, 14px);
+    }
+
+    .announce-count-top {
+      font-size: clamp(14px, 1.2vw, 20px);
+      font-weight: 500;
+      letter-spacing: 0.24em;
+      color: var(--text-3);
+      font-feature-settings: "palt" 1;
+      white-space: nowrap;
+    }
+
+    .announce-count-row {
+      display: inline-flex;
+      align-items: baseline;
+      white-space: nowrap;
+    }
+
+    .announce-count-num {
+      font-size: clamp(120px, 13.6vw, 236px);
+      font-weight: 300;
+      line-height: 0.86;
+      letter-spacing: -0.03em;
+      background: linear-gradient(180deg, #ffffff 35%, #f4e7cb 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .announce-count-num.is-word {
+      font-family: var(--font-jp);
+      font-size: clamp(64px, 6.8vw, 116px);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: 0.04em;
+      font-feature-settings: "palt" 1;
+    }
+
+    .announce-count-unit {
+      margin-left: 0.22em;
+      font-size: clamp(24px, 2.5vw, 42px);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--champagne);
+      font-feature-settings: "palt" 1;
+    }
+
+    .announce-rule {
+      align-self: stretch;
+      width: 1px;
+      background: linear-gradient(180deg, rgba(236, 214, 168, 0), rgba(236, 214, 168, 0.55) 22%, rgba(236, 214, 168, 0.55) 78%, rgba(236, 214, 168, 0));
+    }
+
+    .announce-body {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 1.4vw, 24px);
+      min-width: 0;
+    }
+
+    .announce-title {
+      font-size: clamp(32px, 3.9vw, 64px);
+      font-weight: 700;
+      line-height: 1.32;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      font-feature-settings: "palt" 1;
+      word-break: auto-phrase;
+      text-wrap: balance;
+    }
+
+    .announce-sub {
+      font-size: clamp(17px, 1.55vw, 24px);
+      font-weight: 500;
+      line-height: 1.7;
+      letter-spacing: 0.02em;
+      color: var(--text-2);
+      word-break: auto-phrase;
+      text-wrap: pretty;
+    }
+
+    .announce-count,
+    .announce-body,
+    .announce-rule {
+      transition: transform 0.9s var(--ease-out);
+      transform: translateY(10px);
+    }
+
+    .announce-backdrop.visible .announce-count,
+    .announce-backdrop.visible .announce-body,
+    .announce-backdrop.visible .announce-rule {
+      transform: translateY(0);
+    }
+
+    .announce-progress {
+      position: relative;
+      height: 3px;
+      margin-top: clamp(26px, 3vw, 52px);
+      border-radius: 3px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.09);
+    }
+
+    .announce-progress-bar {
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(236, 214, 168, 0.55), var(--gold-bright));
+      transform-origin: left center;
+      transform: scaleX(1);
+    }
+
+    .announce-close {
+      position: absolute;
+      top: clamp(18px, 2vw, 30px);
+      right: clamp(18px, 2vw, 30px);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 0;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+      color: var(--text-2);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .announce-close .icon {
+      width: 18px;
+      height: 18px;
+    }
+
+    .announce-close:hover {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      height: 40px;
+      padding: 0 15px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: 0.03em;
+      font-feature-settings: "palt" 1;
+      color: rgba(255, 255, 255, 0.88);
+      background: rgba(255, 255, 255, 0);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #fff;
+    }
+
+    .btn:active {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .btn:focus-visible,
+    .toggle:focus-visible,
+    .announce-close:focus-visible,
+    .link-btn:focus-visible {
+      outline: 2px solid rgba(248, 214, 136, 0.85);
+      outline-offset: 2px;
+    }
+
+    .btn:disabled {
+      cursor: not-allowed;
+      color: var(--text-4);
+      background: rgba(255, 255, 255, 0.03);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-primary {
+      background: #f7f8fa;
+      color: var(--navy-900);
+      font-weight: 700;
+    }
+
+    .btn-primary:hover {
+      background: #ffffff;
+      color: var(--navy-900);
+    }
+
+    .btn-outline {
+      background: rgba(255, 255, 255, 0.04);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+    }
+
+    .btn-ok {
+      background: rgba(52, 211, 153, 0.14);
+      box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.42);
+      color: #bbf7d9;
+    }
+
+    .btn-ok:hover {
+      background: rgba(52, 211, 153, 0.22);
+      color: #ecfdf5;
+    }
+
+    .btn-danger {
+      background: rgba(220, 38, 38, 0.12);
+      box-shadow: 0 0 0 1px rgba(248, 113, 113, 0.42);
+      color: #fecaca;
+    }
+
+    .btn-danger:hover {
+      background: rgba(220, 38, 38, 0.22);
+      color: #fff1f1;
+    }
+
+    .btn-sm {
+      height: 40px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.34);
+      flex-shrink: 0;
+    }
+
+    .status-dot.ready {
+      background: var(--mint);
+      box-shadow: 0 0 0 3px rgba(110, 231, 183, 0.18);
+    }
+
+    /* ---------- Quick control dock ---------- */
+    .dock {
+      position: fixed;
+      left: 20px;
+      bottom: 20px;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 6px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(21, 29, 49, 0.84), rgba(7, 11, 21, 0.90));
+      -webkit-backdrop-filter: blur(18px) saturate(140%);
+      backdrop-filter: blur(18px) saturate(140%);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 14px 40px rgba(0, 0, 0, 0.42);
+      opacity: 1;
+      transition: opacity 0.4s ease, background 0.45s ease, box-shadow 0.45s ease, -webkit-backdrop-filter 0.45s ease, backdrop-filter 0.45s ease;
+    }
+
+    /* Invisible hit cushion around the dock so moving the cursor to the bottom corner reliably wakes it */
+    .dock::before {
+      content: "";
+      position: absolute;
+      inset: -36px -32px -20px -20px;
+      z-index: -1;
+      background: transparent;
+    }
+
+    .hud.pos-bl ~ .dock {
+      left: auto;
+      right: 20px;
+    }
+
+    .dock-sep {
+      width: 1px;
+      height: 20px;
+      margin: 0 6px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+      transition: background-color 0.45s ease;
+    }
+
+    .dock-unlock {
+      display: none;
+      align-items: center;
+    }
+
+    .dock.is-locked .dock-unlock {
+      display: flex;
+    }
+
+    /* Before audio is enabled the dock is just "enable audio" + settings, so it covers less of the slide */
+    .dock.is-locked .dock-quick {
+      display: none !important;
+    }
+
+    .btn-unlock {
+      padding: 0 18px 0 16px;
+      animation: invite 2.8s ease-in-out infinite;
+    }
+
+    @keyframes invite {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.28); }
+      50% { box-shadow: 0 0 0 6px rgba(255, 255, 255, 0); }
+    }
+
+    /* After audio is enabled the dock disappears completely from the projected screen until the pointer enters the bottom corner.
+       .is-awake is set from JS: CSS :hover sticks when the pointer leaves into the cross-origin Slides iframe. */
+    .dock.is-quiet:not(.is-awake):not(:has(:focus-visible)) {
+      opacity: 0;
+    }
+
+    /* ---------- Settings drawer ---------- */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(3, 5, 11, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-overlay.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      z-index: 55;
+      width: min(540px, 100vw);
+      max-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(90% 40% at 0% 0%, rgba(255, 228, 176, 0.05), rgba(255, 228, 176, 0) 70%),
+        linear-gradient(180deg, #0f182b, #0a101e);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 32px 0 80px rgba(0, 0, 0, 0.55);
+      /* fully off-screen (shadow included) and unfocusable while closed */
+      transform: translateX(calc(-100% - 140px));
+      visibility: hidden;
+      transition: transform 0.36s var(--ease-out), visibility 0s linear 0.36s;
+    }
+
+    .drawer.open {
+      transform: translateX(0);
+      visibility: visible;
+      transition: transform 0.36s var(--ease-out), visibility 0s linear 0s;
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 24px 16px;
+      flex-shrink: 0;
+    }
+
+    .drawer-title {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+      font-feature-settings: "palt" 1;
+    }
+
+    .drawer-body {
+      padding: 4px 24px 40px;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+    }
+
+    .section {
+      background: rgba(255, 255, 255, 0.025);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 24px;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      line-height: 1.4;
+      color: var(--text);
+      font-feature-settings: "palt" 1;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 20px;
+    }
+
+    .field label,
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      line-height: 1.5;
+      color: var(--text-2);
+      font-feature-settings: "palt" 1;
+    }
+
+    input[type="text"],
+    input[type="time"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      min-width: 0;
+      height: 44px;
+      background: rgba(4, 7, 15, 0.55);
+      border: 0;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-sm);
+      color: #fff;
+      font-size: 16px;
+      line-height: 1.4;
+      padding: 0 13px;
+      outline: none;
+      transition: box-shadow 0.18s ease, background-color 0.18s ease;
+    }
+
+    input[type="text"]:hover,
+    input[type="time"]:hover,
+    input[type="number"]:hover,
+    select:hover,
+    textarea:hover {
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    input[type="text"]:focus,
+    input[type="time"]:focus,
+    input[type="number"]:focus,
+    select:focus,
+    textarea:focus {
+      box-shadow: 0 0 0 1px rgba(248, 214, 136, 0.85), 0 0 0 4px rgba(243, 199, 102, 0.16);
+      background: rgba(4, 7, 15, 0.75);
+    }
+
+    input[type="time"] {
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+    }
+
+    select {
+      -webkit-appearance: none;
+      appearance: none;
+      padding-right: 40px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d6dcea' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 18px 18px;
+    }
+
+    select option {
+      background: #0f182b;
+      color: #fff;
+    }
+
+    textarea {
+      height: auto;
+      min-height: 92px;
+      padding: 11px 13px;
+      line-height: 1.65;
+      resize: vertical;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 44px;
+      background: transparent;
+      cursor: pointer;
+      --fill: 88.9%;
+    }
+
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 4px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, var(--gold) 0, var(--gold) var(--fill), rgba(255, 255, 255, 0.14) var(--fill));
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      margin-top: -7px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(243, 199, 102, 0.22), 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    input[type="range"]::-moz-range-track {
+      height: 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    input[type="range"]::-moz-range-progress {
+      height: 4px;
+      border-radius: 4px;
+      background: var(--gold);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border: 0;
+      border-radius: 50%;
+      background: #ffffff;
+    }
+
+    input[type="range"]:focus-visible {
+      outline: 2px solid rgba(248, 214, 136, 0.85);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+
+    .volume-value {
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+    }
+
+    textarea.field-short {
+      min-height: 0;
+      height: auto;
+      resize: none;
+    }
+
+    textarea.is-url {
+      word-break: break-all;
+      font-family: var(--font-num);
+      font-size: 16px;
+    }
+
+    .demo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    /* Cue cards */
+    .cue-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .cue-item {
+      background: rgba(4, 7, 15, 0.42);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .cue-top {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .cue-when {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cue-when input[type="number"] {
+      width: 76px;
+      flex-shrink: 0;
+      text-align: center;
+      padding: 0 6px;
+      font-family: var(--font-num);
+      font-variant-numeric: tabular-nums;
+      font-weight: 500;
+    }
+
+    .cue-unit {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-2);
+      white-space: nowrap;
+      font-feature-settings: "palt" 1;
+    }
+
+    .cue-item.is-off .cue-when input[type="number"],
+    .cue-item.is-off .cue-unit {
+      color: var(--text-4);
+    }
+
+    .cue-source {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      min-height: 28px;
+    }
+
+    .source-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 28px;
+      padding: 0 12px 0 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+      font-feature-settings: "palt" 1;
+      background: rgba(255, 255, 255, 0.05);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16);
+      color: var(--text-2);
+    }
+
+    .source-badge .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .source-badge.is-builtin {
+      background: rgba(52, 211, 153, 0.10);
+      box-shadow: 0 0 0 1px rgba(110, 231, 183, 0.40);
+      color: #c5f7e1;
+    }
+
+    .source-badge.is-custom {
+      background: rgba(56, 160, 230, 0.12);
+      box-shadow: 0 0 0 1px rgba(140, 200, 245, 0.42);
+      color: #d4ecfd;
+    }
+
+    .source-note {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-3);
+    }
+
+    .link-btn {
+      appearance: none;
+      border: 0;
+      background: none;
+      padding: 0;
+      min-height: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--gold-bright);
+      text-decoration: underline;
+      text-decoration-color: rgba(248, 214, 136, 0.45);
+      text-underline-offset: 3px;
+      cursor: pointer;
+      white-space: nowrap;
+      border-radius: 4px;
+    }
+
+    .link-btn .icon {
+      width: 14px;
+      height: 14px;
+    }
+
+    .link-btn:hover {
+      color: #ffe7b0;
+      text-decoration-color: rgba(255, 231, 176, 0.8);
+    }
+
+    .link-btn[hidden] {
+      display: none;
+    }
+
+    .cue-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cue-file {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .file-label {
+      min-width: 0;
+      font-size: 13px;
+      color: var(--text-3);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-label.has-file {
+      color: var(--text-2);
+    }
+
+    .toggle {
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      position: relative;
+      cursor: pointer;
+      border: 0;
+      transition: background-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .toggle::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      transition: transform 0.22s var(--ease-out), background-color 0.2s ease;
+    }
+
+    .toggle[aria-checked="true"] {
+      background: var(--gold);
+    }
+
+    .toggle[aria-checked="true"]::after {
+      transform: translateX(18px);
+      background: var(--navy-900);
+    }
+
+    .song-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .song-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .drawer-foot {
+      display: flex;
+      justify-content: flex-end;
+      padding-top: 4px;
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      top: 20px;
+      left: 50%;
+      z-index: 70;
+      max-width: calc(100vw - 32px);
+      padding: 12px 20px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(21, 29, 49, 0.94), rgba(7, 11, 21, 0.96));
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 14px 36px rgba(0, 0, 0, 0.5);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      font-feature-settings: "palt" 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      opacity: 0;
+      transform: translate(-50%, -10px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.3s var(--ease-out);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    @media (max-width: 760px) {
+      .announce-card {
+        padding: 26px 22px 24px;
+      }
+      .announce-head {
+        margin-bottom: 18px;
+      }
+      .announce-main {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 18px;
+      }
+      .announce-rule {
+        display: none;
+      }
+      .announce-count {
+        flex-direction: row;
+        align-items: baseline;
+        gap: 14px;
+      }
+      .announce-count-num {
+        font-size: 88px;
+      }
+      .announce-count-num.is-word {
+        font-size: 48px;
+      }
+      .hud {
+        right: 12px;
+        bottom: 76px;
+        padding: 8px 14px;
+        column-gap: 12px;
+      }
+      .hud.pos-bl { left: 12px; right: auto; }
+      .hud-remaining { font-size: 26px; line-height: 26px; height: 26px; min-width: 76px; }
+      .hud-now { font-size: 18px; line-height: 26px; height: 26px; }
+      .dock {
+        left: 12px;
+        bottom: 12px;
+        max-width: calc(100vw - 24px);
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .hud.pos-bl ~ .dock {
+        left: 12px;
+        right: auto;
+      }
+      .grid-2 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .drawer-header,
+      .drawer-body {
+        padding-left: 16px;
+        padding-right: 16px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Inline icon sprite (Lucide-style, stroke 1.5) -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18" /><path d="m6 6 12 12" /></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M21 4h-7" /><path d="M10 4H3" /><path d="M21 12h-9" /><path d="M8 12H3" /><path d="M21 20h-5" /><path d="M12 20H3" /><path d="M14 2v4" /><path d="M8 10v4" /><path d="M16 18v4" /></symbol>
+    <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 4.7a.7.7 0 0 0-1.2-.5L6.4 7.6a1.4 1.4 0 0 1-1 .4H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.4a1.4 1.4 0 0 1 1 .4l3.4 3.4a.7.7 0 0 0 1.2-.5z" /><path d="M16 9a5 5 0 0 1 0 6" /><path d="M19.4 18.4a9 9 0 0 0 0-12.8" /></symbol>
+    <symbol id="i-timer" viewBox="0 0 24 24"><path d="M10 2h4" /><path d="m12 14 3-3" /><circle cx="12" cy="14" r="8" /></symbol>
+    <symbol id="i-bell" viewBox="0 0 24 24"><path d="M10.3 21a2 2 0 0 0 3.4 0" /><path d="M3.3 15.3A1 1 0 0 0 4 17h16a1 1 0 0 0 .7-1.7C19.4 14 18 12.5 18 8A6 6 0 0 0 6 8c0 4.5-1.4 6-2.7 7.3" /></symbol>
+    <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13" /><circle cx="6" cy="18" r="3" /><circle cx="18" cy="16" r="3" /></symbol>
+    <symbol id="i-maximize" viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M21 8V5a2 2 0 0 0-2-2h-3" /><path d="M3 16v3a2 2 0 0 0 2 2h3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" /></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15a.8.8 0 0 0 1.2.7l12-7.5a.8.8 0 0 0 0-1.4l-12-7.5A.8.8 0 0 0 7 4.5z" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14" /><path d="M12 5v14" /></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18" /><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6" /><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2" /></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m17 8-5-5-5 5" /><path d="M12 3v12" /></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /><path d="M3 3v5h5" /></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24"><path d="M2 10v3" /><path d="M6 6v11" /><path d="M10 3v18" /><path d="M14 8v7" /><path d="M18 5v13" /><path d="M22 10v3" /></symbol>
+    <symbol id="i-file-audio" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6" /><path d="M10 17v-5l4 2" /><circle cx="8.5" cy="17" r="1.5" /></symbol>
+    <symbol id="i-speech" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 9h8" /><path d="M8 13h5" /></symbol>
+    <symbol id="i-bell-off" viewBox="0 0 24 24"><path d="M10.3 21a2 2 0 0 0 3.4 0" /><path d="M17 17H4a1 1 0 0 1-.7-1.7C4.6 14 6 12.5 6 8a6 6 0 0 1 .3-1.8" /><path d="M8.7 3.3A6 6 0 0 1 18 8c0 2.4.4 4 .9 5.2" /><path d="m2 2 20 20" /></symbol>
+  </svg>
+
+  <!-- Google Slides full-bleed background -->
+  <div class="stage">
+    <iframe
+      id="slideFrame"
+      class="slide-frame"
+      allowfullscreen="true"
+      mozallowfullscreen="true"
+      webkitallowfullscreen="true"
+      title="モーニングセミナー投影スライド"
+    ></iframe>
+    <div id="stageEmpty" class="stage-empty">
+      <div class="stage-empty-title">Googleスライドが未設定です</div>
+      <div class="stage-empty-sub">左下の「設定」からGoogleスライドのURLを貼り付けると、ここに自動投影されます。</div>
+    </div>
+  </div>
+
+  <!-- Corner Countdown HUD -->
+  <div id="hud" class="hud hairline pos-br" role="timer" aria-label="開始までのカウントダウン">
+    <div class="hud-demo-pill"><span class="hud-dot"></span>デモ進行中</div>
+    <div class="hud-block">
+      <span class="hud-label">現在</span>
+      <span id="hudNow" class="hud-now num digits">06:24</span>
+    </div>
+    <span class="hud-divider" aria-hidden="true"></span>
+    <div class="hud-block hud-block-remaining">
+      <span id="hudTargetLabel" class="hud-label hud-label-stack">06:30
+開始まで</span>
+      <span id="hudRemaining" class="hud-remaining num digits">05:00</span>
+    </div>
+  </div>
+
+  <!-- Quick Control Dock (holds the one-time audio unlock until it is used) -->
+  <div id="dock" class="dock is-locked">
+    <div id="unlockBar" class="dock-unlock">
+      <button id="unlockBtn" class="btn btn-primary btn-unlock" type="button" title="クリックすると、チャイムと音声アナウンスが鳴るようになります">
+        <svg class="icon" aria-hidden="true"><use href="#i-volume" /></svg>
+        音声を有効にして開始
+      </button>
+      <span class="dock-sep" aria-hidden="true"></span>
+    </div>
+    <button id="openSettingsBtn" class="btn" type="button" title="設定パネルを開く (S)">
+      <span id="audioStatusDot" class="status-dot" aria-hidden="true"></span>
+      <svg class="icon" aria-hidden="true"><use href="#i-sliders" /></svg>
+      <span class="btn-label">設定</span>
+    </button>
+    <span class="dock-sep dock-quick" aria-hidden="true"></span>
+    <button id="quickSimBtn" class="btn dock-quick" type="button" title="5分前の10秒前から時計を進めて、自動アナウンスを体験します">
+      <svg class="icon" aria-hidden="true"><use href="#i-timer" /></svg>
+      <span class="btn-label">10秒後に5分前を体験</span>
+    </button>
+    <button id="quickTestBtn" class="btn dock-quick" type="button" title="5分前アナウンスをすぐ試す">
+      <svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg>
+      <span class="btn-label">今すぐ5分前テスト</span>
+    </button>
+    <button id="quickSongBtn" class="btn dock-quick" type="button" style="display:none;">
+      <svg class="icon" aria-hidden="true"><use href="#i-music" /></svg>
+      <span class="btn-label">歌を再生</span>
+    </button>
+    <button id="fullscreenBtn" class="btn dock-quick" type="button" title="全画面切替 (F)">
+      <svg class="icon" aria-hidden="true"><use href="#i-maximize" /></svg>
+      <span class="btn-label">全画面</span>
+    </button>
+  </div>
+
+  <!-- Announcement Overlay -->
+  <div id="announceBackdrop" class="announce-backdrop" role="dialog" aria-modal="true" aria-labelledby="announceTitle" aria-hidden="true">
+    <div class="announce-card hairline">
+      <span class="announce-frame" aria-hidden="true"></span>
+      <div class="announce-head">
+        <span class="announce-mark" aria-hidden="true"></span>
+        <span id="announceOrg" class="announce-org">モーニングセミナー</span>
+      </div>
+      <div class="announce-main">
+        <div class="announce-count">
+          <span id="announceBadgeTop" class="announce-count-top">開始まで</span>
+          <span class="announce-count-row">
+            <span id="announceBadgeNum" class="announce-count-num num">5</span>
+            <span id="announceBadgeUnit" class="announce-count-unit">分前</span>
+          </span>
+        </div>
+        <span class="announce-rule" aria-hidden="true"></span>
+        <div class="announce-body">
+          <h2 id="announceTitle" class="announce-title">まもなく開始5分前です</h2>
+          <p id="announceSub" class="announce-sub">携帯電話はマナーモードに、飲み物はカバンへおしまいください。</p>
+        </div>
+      </div>
+      <div class="announce-progress" aria-hidden="true">
+        <div id="announceProgressBar" class="announce-progress-bar"></div>
+      </div>
+      <button id="announceCloseBtn" class="announce-close" type="button" aria-label="閉じる">
+        <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Drawer -->
+  <div id="drawerOverlay" class="drawer-overlay"></div>
+  <aside id="drawer" class="drawer" aria-label="モニター設定">
+    <div class="drawer-header">
+      <h1 class="drawer-title">開始前モニター設定</h1>
+      <button id="closeDrawerBtn" class="btn btn-sm btn-outline" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-x" /></svg>
+        閉じる
+      </button>
+    </div>
+    <div class="drawer-body">
+      <!-- Demo simulator -->
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">動作デモ（すぐ体験）</h2>
+        </div>
+        <div class="demo-row">
+          <button id="sim5mBtn" class="btn btn-primary btn-sm" type="button">5分前の10秒前から開始</button>
+          <button id="sim1mBtn" class="btn btn-outline btn-sm" type="button">1分前の10秒前から開始</button>
+          <button id="simResetBtn" class="btn btn-danger btn-sm" type="button" style="display:none;">通常時刻に戻す</button>
+        </div>
+      </section>
+
+      <!-- Basic Schedule & Display -->
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">開始時刻・表示</h2>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="startTimeInput">開始時刻</label>
+            <input id="startTimeInput" type="time" value="06:30" />
+          </div>
+          <div class="field">
+            <label for="chimeSelect">チャイム音</label>
+            <select id="chimeSelect">
+              <option value="four">4音チャイム</option>
+              <option value="two">2音チャイム</option>
+              <option value="none">なし</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="hudPosSelect">カウントダウンの位置</label>
+          <select id="hudPosSelect">
+            <option value="pos-br">右下（おすすめ）</option>
+            <option value="pos-tr">右上</option>
+            <option value="pos-bl">左下</option>
+            <option value="pos-tl">左上</option>
+            <option value="hidden">常時表示なし（通知のみ）</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="volumeRange">音量（<span id="volumeVal" class="volume-value">90</span>%）</label>
+          <input id="volumeRange" type="range" min="10" max="100" value="90" />
+        </div>
+        <div class="field">
+          <label for="voiceSelect">ブラウザ読み上げの声（文言を書き換えたタイミングで使用）</label>
+          <select id="voiceSelect"></select>
+        </div>
+      </section>
+
+      <!-- Announcement Cues -->
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">自動アナウンス</h2>
+          <button id="addCueBtn" class="btn btn-outline btn-sm" type="button">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+            タイミング追加
+          </button>
+        </div>
+        <div id="cueList" class="cue-list"></div>
+      </section>
+
+      <!-- Venue Song Player (Rinri Song etc.) -->
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">会場音源（『夢かぎりなく』など）</h2>
+        </div>
+        <div class="song-box">
+          <div class="song-row">
+            <input id="songFileInput" type="file" accept="audio/*" style="display:none;" />
+            <button id="chooseSongBtn" class="btn btn-outline btn-sm" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>
+              音源ファイルを選ぶ（MP3等）
+            </button>
+            <span id="songFileName" class="file-label">未選択</span>
+          </div>
+          <div class="song-row">
+            <button id="playSongBtn" class="btn btn-ok btn-sm" type="button" disabled>再生</button>
+            <button id="fadeStopSongBtn" class="btn btn-danger btn-sm" type="button" disabled>フェード停止</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Google Slides Source -->
+      <section class="section">
+        <div class="section-head">
+          <h2 class="section-title">Googleスライド</h2>
+        </div>
+        <div class="field">
+          <label for="slideUrlInput">GoogleスライドのURL（編集URLのまま貼ってOK）</label>
+          <textarea id="slideUrlInput" class="field-short is-url" rows="2" spellcheck="false" autocomplete="off"></textarea>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label for="slideDelaySelect">自動送り間隔</label>
+            <select id="slideDelaySelect">
+              <option value="5000">5秒</option>
+              <option value="10000" selected>10秒</option>
+              <option value="15000">15秒</option>
+              <option value="30000">30秒</option>
+              <option value="0">手動のみ</option>
+            </select>
+          </div>
+          <div class="field" style="justify-content:flex-end;">
+            <button id="applySlideBtn" class="btn btn-primary btn-sm" type="button" style="height:44px;">スライドを再読込</button>
+          </div>
+        </div>
+      </section>
+
+      <div class="drawer-foot">
+        <button id="resetAllBtn" class="btn btn-danger btn-sm" type="button">設定を初期値に戻す</button>
+      </div>
+    </div>
+  </aside>
+
+  <div id="toast" class="toast" role="status"></div>
+
+  <!-- Built-in announcement voices (Gemini 3.8 Flash TTS MP3, exposes window.BUILTIN_ANNOUNCE_AUDIO) -->
+  <script src="./audio-bundle.js"></script>
+  <script>
+    (() => {
+      const STORAGE_KEY = 'rinri_ms_monitor_v2';
+      const DEFAULT_SLIDE_URL = '';
+
+      // Read optional slide ID/URL and organization name from URL hash (stays client-side, never sent to server)
+      function readHashConfig() {
+        const rawHash = (window.location.hash || '').replace(/^#/, '');
+        if (!rawHash) return {};
+        const params = new URLSearchParams(rawHash);
+        const slideRaw = (params.get('slide') || '').trim();
+        const orgRaw = (params.get('org') || '').trim();
+        let slideUrl = '';
+        if (slideRaw) {
+          slideUrl = /^https?:\/\//i.test(slideRaw)
+            ? slideRaw
+            : `https://docs.google.com/presentation/d/${slideRaw}/edit`;
+        }
+        return { slideUrl, orgName: orgRaw };
+      }
+
+      const hashConfig = readHashConfig();
+
+      const DEFAULT_STATE = {
+        startTime: '06:30',
+        hudPos: 'pos-br',
+        chime: 'four',
+        volume: 0.9,
+        voiceURI: '',
+        orgName: hashConfig.orgName || '',
+        slideUrl: hashConfig.slideUrl || DEFAULT_SLIDE_URL,
+        slideDelayMs: 10000,
+        cues: [
+          {
+            id: 'cue-5m',
+            enabled: true,
+            minutesBefore: 5,
+            title: 'まもなく開始5分前です',
+            sub: '携帯電話はマナーモードに、飲み物はカバンへおしまいください。',
+            speech: 'まもなく、モーニングセミナー開始5分前です。携帯電話は電源を切るか、マナーモードに設定のうえ、お席にお着きください。',
+            durationSec: 15
+          },
+          {
+            id: 'cue-3m',
+            enabled: false,
+            minutesBefore: 3,
+            title: '開始3分前です',
+            sub: 'まもなく始まりますので、お席にお着きください。',
+            speech: 'モーニングセミナー開始3分前です。まもなく始まりますので、お席にお着きください。',
+            durationSec: 12
+          },
+          {
+            id: 'cue-1m',
+            enabled: true,
+            minutesBefore: 1,
+            title: '開始1分前です',
+            sub: '姿勢を正して静かにお待ちください。',
+            speech: 'まもなく、モーニングセミナー開始1分前です。姿勢を正して、静かにお待ちください。',
+            durationSec: 12
+          }
+        ]
+      };
+
+      let state = loadState();
+      let audioCtx = null;
+      let audioGraph = null; // shared master bus, hall reverb and stereo delay
+      let audioUnlocked = false;
+      let speechPrimed = false;
+      let triggeredKeys = new Set();
+      let simOffsetMs = null; // null = real time, number = virtualNow - Date.now()
+      let overlayTimer = null;
+      let cueAudioUrls = new Map(); // cueId -> { url, name, duration }
+      let activeVoice = null; // { stop() } for whatever announcement voice is playing
+      let cueToken = 0; // increments per trigger so an older trigger never speaks after a newer one
+      const builtinBuffers = new Map(); // cueId -> Promise<AudioBuffer>
+      const builtinDurations = new Map(); // cueId -> seconds
+      let songAudio = null;
+      let songFadeTimer = null;
+
+      // Elements
+      const slideFrame = document.getElementById('slideFrame');
+      const stageEmpty = document.getElementById('stageEmpty');
+      const announceOrgEl = document.getElementById('announceOrg');
+      const unlockBar = document.getElementById('unlockBar');
+      const unlockBtn = document.getElementById('unlockBtn');
+      const hud = document.getElementById('hud');
+      const hudNow = document.getElementById('hudNow');
+      const hudTargetLabel = document.getElementById('hudTargetLabel');
+      const hudRemaining = document.getElementById('hudRemaining');
+      const dock = document.getElementById('dock');
+      const audioStatusDot = document.getElementById('audioStatusDot');
+
+      const openSettingsBtn = document.getElementById('openSettingsBtn');
+      const quickSimBtn = document.getElementById('quickSimBtn');
+      const quickTestBtn = document.getElementById('quickTestBtn');
+      const quickSongBtn = document.getElementById('quickSongBtn');
+      const fullscreenBtn = document.getElementById('fullscreenBtn');
+
+      const announceBackdrop = document.getElementById('announceBackdrop');
+      const announceCloseBtn = document.getElementById('announceCloseBtn');
+      const announceBadgeTop = document.getElementById('announceBadgeTop');
+      const announceBadgeNum = document.getElementById('announceBadgeNum');
+      const announceBadgeUnit = document.getElementById('announceBadgeUnit');
+      const announceTitle = document.getElementById('announceTitle');
+      const announceSub = document.getElementById('announceSub');
+      const announceProgressBar = document.getElementById('announceProgressBar');
+
+      const drawer = document.getElementById('drawer');
+      const drawerOverlay = document.getElementById('drawerOverlay');
+      const closeDrawerBtn = document.getElementById('closeDrawerBtn');
+
+      const sim5mBtn = document.getElementById('sim5mBtn');
+      const sim1mBtn = document.getElementById('sim1mBtn');
+      const simResetBtn = document.getElementById('simResetBtn');
+      const startTimeInput = document.getElementById('startTimeInput');
+      const hudPosSelect = document.getElementById('hudPosSelect');
+      const chimeSelect = document.getElementById('chimeSelect');
+      const volumeRange = document.getElementById('volumeRange');
+      const volumeVal = document.getElementById('volumeVal');
+      const voiceSelect = document.getElementById('voiceSelect');
+      const cueList = document.getElementById('cueList');
+      const addCueBtn = document.getElementById('addCueBtn');
+
+      const songFileInput = document.getElementById('songFileInput');
+      const chooseSongBtn = document.getElementById('chooseSongBtn');
+      const songFileName = document.getElementById('songFileName');
+      const playSongBtn = document.getElementById('playSongBtn');
+      const fadeStopSongBtn = document.getElementById('fadeStopSongBtn');
+
+      const slideUrlInput = document.getElementById('slideUrlInput');
+      const slideDelaySelect = document.getElementById('slideDelaySelect');
+      const applySlideBtn = document.getElementById('applySlideBtn');
+      const resetAllBtn = document.getElementById('resetAllBtn');
+      const toastEl = document.getElementById('toast');
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return structuredClone(DEFAULT_STATE);
+          const parsed = JSON.parse(raw);
+          const merged = { ...structuredClone(DEFAULT_STATE), ...parsed };
+          if (hashConfig.slideUrl) merged.slideUrl = hashConfig.slideUrl;
+          if (hashConfig.orgName) merged.orgName = hashConfig.orgName;
+          return merged;
+        } catch {
+          return structuredClone(DEFAULT_STATE);
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {}
+      }
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+      }
+
+      // Extract Google Slides presentation ID and construct minimal embed URL
+      function buildEmbedUrl(rawUrl, delayMs) {
+        const cleaned = (rawUrl || '').trim();
+        const match = cleaned.match(/\/presentation\/d\/([a-zA-Z0-9_-]+)/);
+        if (!match) return cleaned;
+        const id = match[1];
+        const autoStart = delayMs > 0 ? 'true' : 'false';
+        const delayParam = delayMs > 0 ? `&delayms=${delayMs}` : '';
+        return `https://docs.google.com/presentation/d/${id}/embed?start=${autoStart}&loop=true${delayParam}&rm=minimal`;
+      }
+
+      function applyOrgLabel() {
+        const org = (state.orgName || '').trim();
+        if (!org) {
+          announceOrgEl.textContent = 'モーニングセミナー';
+        } else {
+          announceOrgEl.textContent = org.includes('モーニングセミナー') ? org : `${org} モーニングセミナー`;
+        }
+      }
+
+      function applySlideFrame() {
+        const cleaned = (state.slideUrl || '').trim();
+        if (!cleaned) {
+          slideFrame.src = 'about:blank';
+          stageEmpty.classList.add('visible');
+          return;
+        }
+        stageEmpty.classList.remove('visible');
+        const embedUrl = buildEmbedUrl(cleaned, Number(state.slideDelayMs));
+        if (slideFrame.src !== embedUrl) {
+          slideFrame.src = embedUrl;
+        }
+      }
+
+      // ---------- Audio engine ----------
+      // --- chime-engine-start (pure functions; usable with AudioContext or OfflineAudioContext)
+
+      // Stereo hall impulse: pre-delay, a few early reflections, then a tail that darkens over time
+      function buildHallImpulse(ctx, seconds = 2.8, decayPower = 2.4, preDelay = 0.022) {
+        const rate = ctx.sampleRate;
+        const length = Math.max(1, Math.floor(rate * seconds));
+        const impulse = ctx.createBuffer(2, length, rate);
+        const reflections = [0.011, 0.017, 0.026, 0.037, 0.049];
+        for (let ch = 0; ch < 2; ch++) {
+          const data = impulse.getChannelData(ch);
+          const pre = Math.floor(rate * (preDelay + ch * 0.0041));
+          let lowpassed = 0;
+          for (let i = pre; i < length; i++) {
+            const t = (i - pre) / (length - pre);
+            const brightness = 0.62 - 0.5 * t;
+            lowpassed += brightness * ((Math.random() * 2 - 1) - lowpassed);
+            data[i] = lowpassed * Math.pow(1 - t, decayPower);
+          }
+          reflections.forEach((sec, idx) => {
+            const at = pre + Math.floor(rate * (sec + (ch ? 0.0023 * idx : 0)));
+            if (at < length) data[at] += (ch ? -1 : 1) * (0.5 - idx * 0.08);
+          });
+        }
+        return impulse;
+      }
+
+      function createAudioGraph(ctx, volume) {
+        const master = ctx.createGain();
+        master.gain.value = volume;
+
+        // Gentle glue so stacked partials and reverb never clip
+        const glue = ctx.createDynamicsCompressor();
+        glue.threshold.value = -16;
+        glue.knee.value = 12;
+        glue.ratio.value = 3;
+        glue.attack.value = 0.008;
+        glue.release.value = 0.28;
+        master.connect(glue);
+        glue.connect(ctx.destination);
+
+        // Hall reverb (warm: low-cut + high-cut on the return)
+        const reverb = ctx.createConvolver();
+        reverb.buffer = buildHallImpulse(ctx);
+        const reverbHighCut = ctx.createBiquadFilter();
+        reverbHighCut.type = 'lowpass';
+        reverbHighCut.frequency.value = 4200;
+        reverbHighCut.Q.value = 0.5;
+        const reverbLowCut = ctx.createBiquadFilter();
+        reverbLowCut.type = 'highpass';
+        reverbLowCut.frequency.value = 200;
+        reverbLowCut.Q.value = 0.5;
+        const reverbReturn = ctx.createGain();
+        reverbReturn.gain.value = 0.9;
+        reverb.connect(reverbHighCut);
+        reverbHighCut.connect(reverbLowCut);
+        reverbLowCut.connect(reverbReturn);
+        reverbReturn.connect(master);
+
+        // Soft stereo ping-pong delay (L, then R, then L...)
+        const delayIn = ctx.createBiquadFilter();
+        delayIn.type = 'lowpass';
+        delayIn.frequency.value = 2600;
+        const delayL = ctx.createDelay(1.5);
+        const delayR = ctx.createDelay(1.5);
+        delayL.delayTime.value = 0.24;
+        delayR.delayTime.value = 0.24;
+        const feedback = ctx.createGain();
+        feedback.gain.value = 0.3;
+        const merger = ctx.createChannelMerger(2);
+        const delayReturn = ctx.createGain();
+        delayReturn.gain.value = 0.55;
+        delayIn.connect(delayL);
+        delayL.connect(merger, 0, 0);
+        delayL.connect(delayR);
+        delayR.connect(merger, 0, 1);
+        delayR.connect(feedback);
+        feedback.connect(delayIn);
+        merger.connect(delayReturn);
+        delayReturn.connect(master);
+
+        // Chime bus: dry + generous hall + a touch of delay
+        const chimeBus = ctx.createGain();
+        chimeBus.gain.value = 0.5; // sits ~3 dB under the built-in voice (measured offline)
+        const chimeDry = ctx.createGain();
+        chimeDry.gain.value = 0.85;
+        const chimeToReverb = ctx.createGain();
+        chimeToReverb.gain.value = 0.6;
+        const chimeToDelay = ctx.createGain();
+        chimeToDelay.gain.value = 0.16;
+        chimeBus.connect(chimeDry);
+        chimeDry.connect(master);
+        chimeBus.connect(chimeToReverb);
+        chimeToReverb.connect(reverb);
+        chimeBus.connect(chimeToDelay);
+        chimeToDelay.connect(delayIn);
+
+        // Voice bus: kept dry for clarity, with only a hint of room
+        const voiceBus = ctx.createGain();
+        voiceBus.gain.value = 1;
+        const voiceLowCut = ctx.createBiquadFilter();
+        voiceLowCut.type = 'highpass';
+        voiceLowCut.frequency.value = 90;
+        const voiceToReverb = ctx.createGain();
+        voiceToReverb.gain.value = 0.06;
+        voiceBus.connect(voiceLowCut);
+        voiceLowCut.connect(master);
+        voiceLowCut.connect(voiceToReverb);
+        voiceToReverb.connect(reverb);
+
+        return { ctx, master, chimeBus, voiceBus };
+      }
+
+      // One soft-mallet strike: warm fundamental, slow chorus shimmer, vibraphone-like overtones
+      function strikeBell(ctx, destination, when, freq, velocity, pan, ring) {
+        const out = ctx.createGain();
+        out.gain.value = velocity;
+        if (typeof ctx.createStereoPanner === 'function') {
+          const panner = ctx.createStereoPanner();
+          panner.pan.value = pan;
+          out.connect(panner);
+          panner.connect(destination);
+        } else {
+          out.connect(destination);
+        }
+
+        const partials = [
+          { ratio: 1, amp: 0.62, decay: ring, attack: 0.014 },
+          { ratio: 1.0021, amp: 0.26, decay: ring * 0.9, attack: 0.016 },
+          { ratio: 2, amp: 0.15, decay: ring * 0.46, attack: 0.009 },
+          { ratio: 3, amp: 0.05, decay: ring * 0.24, attack: 0.006 },
+          { ratio: 4, amp: 0.08, decay: ring * 0.18, attack: 0.005 },
+          { ratio: 5.43, amp: 0.02, decay: ring * 0.09, attack: 0.004 }
+        ];
+
+        partials.forEach(({ ratio, amp, decay, attack }) => {
+          const f = freq * ratio;
+          if (f > ctx.sampleRate / 2 - 500) return;
+          const osc = ctx.createOscillator();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, when);
+          const env = ctx.createGain();
+          env.gain.setValueAtTime(0, when);
+          env.gain.linearRampToValueAtTime(amp, when + attack);
+          env.gain.setTargetAtTime(0, when + attack, decay / 5);
+          osc.connect(env);
+          env.connect(out);
+          osc.start(when);
+          osc.stop(when + attack + decay * 1.7 + 0.05);
+        });
+
+        // Felt-mallet contact: a very short, band-limited breath of noise
+        const noiseLen = Math.floor(ctx.sampleRate * 0.06);
+        const noise = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const nd = noise.getChannelData(0);
+        for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
+        const tap = ctx.createBufferSource();
+        tap.buffer = noise;
+        const tapTone = ctx.createBiquadFilter();
+        tapTone.type = 'bandpass';
+        tapTone.frequency.value = Math.min(freq * 3, 6000);
+        tapTone.Q.value = 1.1;
+        const tapEnv = ctx.createGain();
+        tapEnv.gain.setValueAtTime(0, when);
+        tapEnv.gain.linearRampToValueAtTime(0.05, when + 0.002);
+        tapEnv.gain.setTargetAtTime(0, when + 0.002, 0.01);
+        tap.connect(tapTone);
+        tapTone.connect(tapEnv);
+        tapEnv.connect(out);
+        tap.start(when);
+        tap.stop(when + 0.06);
+      }
+
+      // Hall chime patterns. leadMs = when the voice may start (last note still ringing underneath)
+      const CHIME_PATTERNS = {
+        four: {
+          leadMs: 2500,
+          notes: [
+            { freq: 349.23, t: 0.0, vel: 0.82, pan: -0.24, ring: 2.6 }, // F4
+            { freq: 440.0, t: 0.46, vel: 0.78, pan: -0.08, ring: 2.6 }, // A4
+            { freq: 523.25, t: 0.92, vel: 0.8, pan: 0.08, ring: 2.8 }, // C5
+            { freq: 698.46, t: 1.38, vel: 0.9, pan: 0.22, ring: 4.4 } // F5
+          ]
+        },
+        two: {
+          leadMs: 1750,
+          notes: [
+            { freq: 440.0, t: 0.0, vel: 0.85, pan: -0.14, ring: 2.8 }, // A4
+            { freq: 349.23, t: 0.62, vel: 0.9, pan: 0.14, ring: 4.2 } // F4
+          ]
+        }
+      };
+
+      function scheduleChime(ctx, graph, type, when, level = 1) {
+        const pattern = CHIME_PATTERNS[type];
+        if (!pattern) return 0;
+        const bus = ctx.createGain();
+        bus.gain.value = level;
+        bus.connect(graph.chimeBus);
+        pattern.notes.forEach((n) => strikeBell(ctx, bus, when + n.t, n.freq, n.vel, n.pan, n.ring));
+        return pattern.leadMs;
+      }
+      // --- chime-engine-end
+
+      function ensureAudioContext() {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return null;
+          audioCtx = new Ctx({ latencyHint: 'playback' });
+        }
+        return audioCtx;
+      }
+
+      function ensureAudioGraph() {
+        const ctx = ensureAudioContext();
+        if (!ctx) return null;
+        if (!audioGraph) audioGraph = createAudioGraph(ctx, state.volume);
+        return audioGraph;
+      }
+
+      function setMasterVolume(volume) {
+        if (audioGraph) audioGraph.master.gain.setTargetAtTime(volume, audioGraph.ctx.currentTime, 0.05);
+      }
+
+      function sleep(ms) {
+        return new Promise((resolve) => setTimeout(resolve, ms));
+      }
+
+      // Resolve true only when the context is actually running (resume() can hang without a user gesture)
+      async function waitForRunning(ctx, timeoutMs = 700) {
+        if (!ctx) return false;
+        if (ctx.state === 'running') return true;
+        try {
+          await Promise.race([ctx.resume(), sleep(timeoutMs)]);
+        } catch {}
+        return ctx.state === 'running';
+      }
+
+      function setDockLocked(locked) {
+        dock.classList.toggle('is-locked', locked);
+        dock.classList.toggle('is-quiet', !locked);
+        audioStatusDot.classList.toggle('ready', !locked);
+      }
+
+      function markAudioReady() {
+        if (audioUnlocked) return;
+        audioUnlocked = true;
+        setDockLocked(false);
+        wakeDock(); // stay readable for a moment, then fade back
+        prepareBuiltinVoices();
+      }
+
+      // Dock visibility after unlock: awake while the pointer is on it, quiet a few seconds later
+      let dockAwakeTimer = null;
+      function wakeDock(holdMs = 4000) {
+        dock.classList.add('is-awake');
+        clearTimeout(dockAwakeTimer);
+        dockAwakeTimer = setTimeout(() => dock.classList.remove('is-awake'), holdMs);
+      }
+
+      // Called only from real user gestures on this page (clicks on the Slides iframe never reach us)
+      function unlockAudio(withFeedback = false) {
+        const ctx = ensureAudioContext();
+        ensureAudioGraph();
+        if ('speechSynthesis' in window && !speechPrimed) {
+          // Safari only allows speech after one utterance started inside a gesture
+          try {
+            const primer = new SpeechSynthesisUtterance(' ');
+            primer.volume = 0;
+            window.speechSynthesis.speak(primer);
+          } catch {}
+          speechPrimed = true;
+        }
+        if (!ctx) {
+          markAudioReady();
+          return;
+        }
+        const resumed = ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+        resumed.then(() => {
+          if (ctx.state !== 'running') return;
+          markAudioReady();
+          if (withFeedback) {
+            playChime('two', 0.7);
+            showToast('音声アナウンスを有効にしました');
+          }
+        }).catch(() => {});
+      }
+
+      function handleBlockedAudio() {
+        audioUnlocked = false;
+        setDockLocked(true);
+        showToast('ブラウザが音声を止めています。「音声を有効にして開始」を押してください');
+      }
+
+      // Hotel-hall chime via Web Audio (soft attack, overtones, stereo hall reverb and delay)
+      async function playChime(type, level = 1) {
+        const pattern = CHIME_PATTERNS[type];
+        if (!pattern) return;
+        const graph = ensureAudioGraph();
+        if (graph && await waitForRunning(graph.ctx)) {
+          scheduleChime(graph.ctx, graph, type, graph.ctx.currentTime + 0.05, level);
+        }
+        await sleep(pattern.leadMs);
+      }
+
+      // ---------- Announcement voices ----------
+      function normalizeSpeech(text) {
+        return String(text ?? '').normalize('NFKC').replace(/\s+/g, '').trim();
+      }
+
+      function getBuiltinVoice(cueId) {
+        const entry = window.BUILTIN_ANNOUNCE_AUDIO?.[cueId];
+        return entry && entry.dataUrl ? entry : null;
+      }
+
+      function getDefaultSpeech(cueId) {
+        const builtin = getBuiltinVoice(cueId);
+        if (builtin && builtin.defaultText) return builtin.defaultText;
+        const preset = DEFAULT_STATE.cues.find((c) => c.id === cueId);
+        return preset ? preset.speech : '';
+      }
+
+      // custom file > built-in neural voice (only while the wording is the default) > browser speech
+      function resolveVoiceSource(cue) {
+        const custom = cueAudioUrls.get(cue.id);
+        if (custom && custom.url) return 'custom';
+        const builtin = getBuiltinVoice(cue.id);
+        const speechMissing = cue.speech === undefined || cue.speech === null;
+        if (builtin && (speechMissing || normalizeSpeech(cue.speech) === normalizeSpeech(builtin.defaultText))) {
+          return 'builtin';
+        }
+        if (!normalizeSpeech(cue.speech)) return 'none';
+        return 'tts';
+      }
+
+      function dataUrlToArrayBuffer(dataUrl) {
+        const base64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+        const binary = atob(base64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      // Decode with an OfflineAudioContext so it works before any user gesture (no autoplay warning)
+      let decoderCtx = null;
+      function getDecoder() {
+        if (decoderCtx) return decoderCtx;
+        const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+        if (Offline) {
+          try { decoderCtx = new Offline(1, 1, 48000); } catch {}
+        }
+        return decoderCtx || ensureAudioContext();
+      }
+
+      function getBuiltinBuffer(cueId) {
+        if (builtinBuffers.has(cueId)) return builtinBuffers.get(cueId);
+        const builtin = getBuiltinVoice(cueId);
+        const decoder = getDecoder();
+        if (!builtin || !decoder) return Promise.reject(new Error('no-builtin-voice'));
+        const promise = new Promise((resolve, reject) => {
+          const result = decoder.decodeAudioData(dataUrlToArrayBuffer(builtin.dataUrl), resolve, reject);
+          if (result && typeof result.then === 'function') result.then(resolve, reject);
+        }).then((buffer) => {
+          builtinDurations.set(cueId, buffer.duration);
+          return buffer;
+        });
+        promise.catch(() => builtinBuffers.delete(cueId));
+        builtinBuffers.set(cueId, promise);
+        return promise;
+      }
+
+      function prepareBuiltinVoices() {
+        Object.keys(window.BUILTIN_ANNOUNCE_AUDIO || {}).forEach((id) => {
+          getBuiltinBuffer(id).catch(() => {});
+        });
+      }
+
+      function stopActiveVoice() {
+        if (activeVoice) {
+          try { activeVoice.stop(); } catch {}
+          activeVoice = null;
+        }
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      }
+
+      async function playMediaVoice(url, token) {
+        const audio = new Audio(url);
+        audio.volume = state.volume;
+        activeVoice = {
+          stop: () => {
+            audio.pause();
+            audio.currentTime = 0;
+          }
+        };
+        try {
+          await audio.play();
+        } catch {
+          if (token === cueToken) handleBlockedAudio();
+        }
+      }
+
+      async function playVoice(cue, source, token) {
+        if (source === 'custom') {
+          await playMediaVoice(cueAudioUrls.get(cue.id).url, token);
+          return;
+        }
+        if (source === 'builtin') {
+          const graph = ensureAudioGraph();
+          const buffer = await getBuiltinBuffer(cue.id).catch(() => null);
+          if (token !== cueToken) return;
+          if (graph && buffer && graph.ctx.state === 'running') {
+            const node = graph.ctx.createBufferSource();
+            node.buffer = buffer;
+            node.connect(graph.voiceBus);
+            node.start();
+            activeVoice = { stop: () => node.stop() };
+            return;
+          }
+          // Fallback when Web Audio is unavailable or still locked
+          await playMediaVoice(getBuiltinVoice(cue.id).dataUrl, token);
+          return;
+        }
+        if (source === 'tts') speakText(cue.speech);
+      }
+
+      // Speech synthesis voice population (Japanese voices prioritized)
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) return;
+        const voices = window.speechSynthesis.getVoices();
+        const jaVoices = voices.filter(v => /^ja/i.test(v.lang));
+        const list = jaVoices.length ? jaVoices : voices;
+
+        voiceSelect.innerHTML = '';
+        const autoOpt = document.createElement('option');
+        autoOpt.value = '';
+        autoOpt.textContent = '自動選択（日本語優先）';
+        voiceSelect.appendChild(autoOpt);
+
+        list.forEach(v => {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI;
+          opt.textContent = jaVoices.length ? v.name : `${v.name} (${v.lang})`;
+          voiceSelect.appendChild(opt);
+        });
+        voiceSelect.value = state.voiceURI || '';
+      }
+
+      function pickJapaneseVoice() {
+        const voices = window.speechSynthesis.getVoices();
+        if (state.voiceURI) {
+          const exact = voices.find(v => v.voiceURI === state.voiceURI);
+          if (exact) return exact;
+        }
+        const preferred = ['Kyoko', 'O-Ren', 'Google 日本語', 'Nanami', 'Haruka', 'Otoya'];
+        for (const name of preferred) {
+          const found = voices.find(v => /^ja/i.test(v.lang) && v.name.includes(name));
+          if (found) return found;
+        }
+        return voices.find(v => /^ja/i.test(v.lang)) || null;
+      }
+
+      function speakText(text) {
+        if (!text || !('speechSynthesis' in window)) return;
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'ja-JP';
+        utter.rate = 0.94;
+        utter.pitch = 1.0;
+        utter.volume = state.volume;
+        const voice = pickJapaneseVoice();
+        if (voice) utter.voice = voice;
+        window.speechSynthesis.speak(utter);
+      }
+
+      async function triggerCue(cue) {
+        const token = ++cueToken;
+        // Wake the audio engine if the page was already interacted with (never marks it unlocked by itself)
+        const graph = ensureAudioGraph();
+        if (graph && graph.ctx.state === 'suspended') graph.ctx.resume().catch(() => {});
+
+        // Show screen overlay
+        const mins = Number(cue.minutesBefore);
+        if (mins <= 0) {
+          announceBadgeTop.textContent = 'ただいま';
+          announceBadgeNum.textContent = '開始';
+          announceBadgeUnit.textContent = '時刻';
+          announceBadgeNum.classList.add('is-word');
+        } else {
+          announceBadgeTop.textContent = '開始まで';
+          announceBadgeNum.textContent = String(mins);
+          announceBadgeUnit.textContent = '分前';
+          announceBadgeNum.classList.remove('is-word');
+        }
+
+        announceTitle.textContent = cue.title || `開始${mins}分前です`;
+        announceSub.textContent = cue.sub || '';
+        announceSub.style.display = cue.sub ? 'block' : 'none';
+
+        // Keep the card up until the voice has finished (built-in clips are 9-12 s after a 2.5 s chime)
+        const source = resolveVoiceSource(cue);
+        const chimeMs = CHIME_PATTERNS[state.chime] ? CHIME_PATTERNS[state.chime].leadMs : 0;
+        let voiceSec = 0;
+        if (source === 'builtin') voiceSec = builtinDurations.get(cue.id) || 0;
+        if (source === 'custom') voiceSec = cueAudioUrls.get(cue.id).duration || 0;
+        const durationMs = Math.max(
+          Math.max(5, Number(cue.durationSec || 15)) * 1000,
+          voiceSec ? chimeMs + voiceSec * 1000 + 1800 : 0
+        );
+        announceProgressBar.style.transition = 'none';
+        announceProgressBar.style.transform = 'scaleX(1)';
+        announceBackdrop.classList.add('visible');
+        announceBackdrop.setAttribute('aria-hidden', 'false');
+
+        // Animate progress bar shrink
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            announceProgressBar.style.transition = `transform ${durationMs}ms linear`;
+            announceProgressBar.style.transform = 'scaleX(0)';
+          });
+        });
+
+        clearTimeout(overlayTimer);
+        overlayTimer = setTimeout(hideOverlay, durationMs);
+
+        // Stop previous audio if any
+        stopActiveVoice();
+
+        // Play chime then voice/audio
+        await playChime(state.chime);
+        if (token !== cueToken) return;
+        await playVoice(cue, source, token);
+      }
+
+      function hideOverlay() {
+        announceBackdrop.classList.remove('visible');
+        announceBackdrop.setAttribute('aria-hidden', 'true');
+        clearTimeout(overlayTimer);
+      }
+
+      // Virtual or real current Date
+      function getNow() {
+        return new Date(Date.now() + (simOffsetMs ?? 0));
+      }
+
+      function getTargetDate(now) {
+        const [hh, mm] = (state.startTime || '06:30').split(':').map(Number);
+        const target = new Date(now);
+        target.setHours(hh || 0, mm || 0, 0, 0);
+        return target;
+      }
+
+      function pad2(n) {
+        return String(Math.floor(Math.max(0, n))).padStart(2, '0');
+      }
+
+      // Render "05:00" into fixed-width cells (digits and colon) so the clock never shifts by a pixel
+      function renderDigits(el, text) {
+        if (el.dataset.value === text) return;
+        el.dataset.value = text;
+        const numeric = /^[0-9:]+$/.test(text);
+        el.classList.toggle('is-word', !numeric);
+        if (!numeric) {
+          el.textContent = text;
+          return;
+        }
+        el.innerHTML = [...text]
+          .map((ch) => (ch === ':' ? '<span class="c">:</span>' : `<span class="d">${ch}</span>`))
+          .join('');
+      }
+
+      function setText(el, text) {
+        if (el.textContent !== text) el.textContent = text;
+      }
+
+      function updateClock() {
+        const now = getNow();
+        const target = getTargetDate(now);
+        const diffMs = target.getTime() - now.getTime();
+        const diffSec = Math.ceil(diffMs / 1000);
+
+        renderDigits(hudNow, `${pad2(now.getHours())}:${pad2(now.getMinutes())}`);
+        setText(hudTargetLabel, `${state.startTime}\n開始まで`);
+
+        if (diffSec > 0) {
+          const hrs = Math.floor(diffSec / 3600);
+          const mins = Math.floor((diffSec % 3600) / 60);
+          const secs = diffSec % 60;
+          renderDigits(hudRemaining, hrs > 0
+            ? `${pad2(hrs)}:${pad2(mins)}:${pad2(secs)}`
+            : `${pad2(mins)}:${pad2(secs)}`);
+          hud.classList.toggle('is-soon', diffSec <= 300);
+          hud.classList.toggle('is-final', diffSec <= 60);
+        } else if (diffSec >= -3600) {
+          setText(hudTargetLabel, `${state.startTime}\n開始`);
+          renderDigits(hudRemaining, '開催中');
+          hud.classList.remove('is-soon', 'is-final');
+        } else {
+          setText(hudTargetLabel, `次回\n${state.startTime}`);
+          renderDigits(hudRemaining, '待機中');
+          hud.classList.remove('is-soon', 'is-final');
+        }
+
+        // Check cue triggers (within a 2-second window of exact cue time)
+        const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+        state.cues.forEach(cue => {
+          if (!cue.enabled) return;
+          const cueSec = Number(cue.minutesBefore) * 60;
+          const key = `${dayKey}:${cue.id}:${simOffsetMs === null ? 'real' : 'sim'}`;
+          if (diffSec <= cueSec && diffSec >= cueSec - 2 && !triggeredKeys.has(key)) {
+            triggeredKeys.add(key);
+            triggerCue(cue);
+          }
+        });
+      }
+
+      // Start simulation 10 seconds before a target minutesBefore mark
+      function setBtnLabel(btn, text) {
+        const label = btn.querySelector('.btn-label');
+        (label || btn).textContent = text;
+      }
+
+      function startSimulation(minutesBefore) {
+        unlockAudio();
+        const realNow = new Date();
+        const targetToday = getTargetDate(realNow);
+        const desiredVirtualNow = targetToday.getTime() - (minutesBefore * 60 + 10) * 1000;
+        simOffsetMs = desiredVirtualNow - realNow.getTime();
+        // Reset previous sim triggers
+        for (const key of [...triggeredKeys]) {
+          if (key.endsWith(':sim')) triggeredKeys.delete(key);
+        }
+        hud.classList.add('is-demo');
+        simResetBtn.style.display = 'inline-flex';
+        setBtnLabel(quickSimBtn, '通常時刻に戻す');
+        closeDrawer();
+        updateClock();
+        showToast(`${minutesBefore}分前の10秒前からデモを開始しました`);
+      }
+
+      function stopSimulation() {
+        simOffsetMs = null;
+        hud.classList.remove('is-demo');
+        simResetBtn.style.display = 'none';
+        setBtnLabel(quickSimBtn, '10秒後に5分前を体験');
+        updateClock();
+        showToast('通常の現在時刻に戻しました');
+      }
+
+      // Render HUD position
+      function applyHudPos() {
+        hud.classList.remove('pos-br', 'pos-bl', 'pos-tr', 'pos-tl', 'hidden');
+        hud.classList.add(state.hudPos);
+      }
+
+      // Which voice will play for each cue, shown as a badge in the drawer
+      const SOURCE_BADGES = {
+        builtin: { cls: 'is-builtin', icon: 'i-wave', text: '内蔵・高品質音声' },
+        custom: { cls: 'is-custom', icon: 'i-file-audio', text: 'カスタム音声' },
+        tts: { cls: '', icon: 'i-speech', text: 'ブラウザ読み上げ' },
+        none: { cls: '', icon: 'i-bell-off', text: 'チャイムのみ（読み上げなし）' }
+      };
+
+      function updateCueSource(item, cue) {
+        const source = resolveVoiceSource(cue);
+        const badge = SOURCE_BADGES[source];
+        const builtin = getBuiltinVoice(cue.id);
+        const wordingChanged = !!builtin && normalizeSpeech(cue.speech) !== normalizeSpeech(builtin.defaultText)
+          && cue.speech !== undefined && cue.speech !== null;
+        const showHint = !!builtin && (source === 'tts' || source === 'none');
+        item.querySelector('[data-role="source"]').innerHTML = `
+          <span class="source-badge ${badge.cls}">
+            <svg class="icon" aria-hidden="true"><use href="#${badge.icon}" /></svg>${badge.text}
+          </span>
+          ${showHint ? '<span class="source-note">（デフォルト文言に戻すと高品質音声）</span>' : ''}
+        `;
+        item.querySelector('[data-act="restoreSpeech"]').hidden = !wordingChanged;
+      }
+
+      // Render Cue list in settings drawer
+      function renderCueList() {
+        cueList.innerHTML = '';
+        state.cues.forEach((cue, idx) => {
+          const item = document.createElement('div');
+          item.className = cue.enabled ? 'cue-item' : 'cue-item is-off';
+
+          const customInfo = cueAudioUrls.get(cue.id);
+          const fileText = customInfo ? customInfo.name : '未設定';
+          const uid = `cue${idx}`;
+
+          item.innerHTML = `
+            <div class="cue-top">
+              <button class="toggle" type="button" role="switch" aria-checked="${cue.enabled}" aria-label="このタイミングを使う" data-act="toggle"></button>
+              <div class="cue-when">
+                <input type="number" min="0" max="60" value="${Number(cue.minutesBefore)}" data-act="minutes" aria-label="何分前" />
+                <span class="cue-unit">分前に発動</span>
+              </div>
+              <button class="btn btn-outline btn-sm" type="button" data-act="test">
+                <svg class="icon" aria-hidden="true"><use href="#i-play" /></svg>テスト
+              </button>
+            </div>
+            <div class="cue-source" data-role="source"></div>
+            <div class="field">
+              <label for="${uid}-title">スクリーン表示（見出し）</label>
+              <input id="${uid}-title" type="text" value="${escapeHtml(cue.title)}" data-act="title" />
+            </div>
+            <div class="field">
+              <label for="${uid}-sub">スクリーン表示（補足1行）</label>
+              <textarea id="${uid}-sub" class="field-short" rows="2" data-act="sub">${escapeHtml(cue.sub)}</textarea>
+            </div>
+            <div class="field">
+              <div class="field-head">
+                <label for="${uid}-speech">読み上げアナウンス文言</label>
+                <button class="link-btn" type="button" data-act="restoreSpeech" hidden>
+                  <svg class="icon" aria-hidden="true"><use href="#i-undo" /></svg>デフォルト文言に戻す
+                </button>
+              </div>
+              <textarea id="${uid}-speech" rows="3" data-act="speech">${escapeHtml(cue.speech)}</textarea>
+            </div>
+            <div class="cue-actions">
+              <div class="cue-file">
+                <input type="file" accept="audio/*" style="display:none;" data-act="audioFile" />
+                <button class="btn btn-outline btn-sm" type="button" data-act="pickAudio">
+                  <svg class="icon" aria-hidden="true"><use href="#i-upload" /></svg>音声ファイル
+                </button>
+                <span class="file-label${customInfo ? ' has-file' : ''}" title="${escapeHtml(fileText)}">${escapeHtml(fileText)}</span>
+                ${customInfo ? '<button class="btn btn-sm" type="button" data-act="clearAudio">解除</button>' : ''}
+              </div>
+              <button class="btn btn-danger btn-sm" type="button" data-act="delete">
+                <svg class="icon" aria-hidden="true"><use href="#i-trash" /></svg>削除
+              </button>
+            </div>
+          `;
+
+          updateCueSource(item, cue);
+
+          item.querySelector('[data-act="toggle"]').addEventListener('click', (e) => {
+            cue.enabled = !cue.enabled;
+            e.currentTarget.setAttribute('aria-checked', String(cue.enabled));
+            item.classList.toggle('is-off', !cue.enabled);
+            saveState();
+          });
+
+          item.querySelector('[data-act="minutes"]').addEventListener('change', (e) => {
+            cue.minutesBefore = Math.max(0, Math.min(60, Number(e.target.value) || 0));
+            saveState();
+          });
+
+          item.querySelector('[data-act="title"]').addEventListener('input', (e) => {
+            cue.title = e.target.value;
+            saveState();
+          });
+
+          item.querySelector('[data-act="sub"]').addEventListener('input', (e) => {
+            cue.sub = e.target.value;
+            saveState();
+          });
+
+          const speechInput = item.querySelector('[data-act="speech"]');
+          speechInput.addEventListener('input', (e) => {
+            cue.speech = e.target.value;
+            saveState();
+            updateCueSource(item, cue); // in place, so the textarea keeps focus
+          });
+
+          item.querySelector('[data-act="restoreSpeech"]').addEventListener('click', () => {
+            cue.speech = getDefaultSpeech(cue.id);
+            speechInput.value = cue.speech;
+            saveState();
+            updateCueSource(item, cue);
+            showToast('デフォルト文言に戻しました。内蔵の高品質音声で流れます');
+          });
+
+          item.querySelector('[data-act="test"]').addEventListener('click', () => {
+            closeDrawer();
+            triggerCue(cue);
+          });
+
+          const fileInput = item.querySelector('[data-act="audioFile"]');
+          item.querySelector('[data-act="pickAudio"]').addEventListener('click', () => fileInput.click());
+          fileInput.addEventListener('change', () => {
+            const file = fileInput.files && fileInput.files[0];
+            if (!file) return;
+            const prev = cueAudioUrls.get(cue.id);
+            if (prev) URL.revokeObjectURL(prev.url);
+            const entry = { url: URL.createObjectURL(file), name: file.name, duration: 0 };
+            cueAudioUrls.set(cue.id, entry);
+            // Read the clip length so the on-screen card stays up until it ends
+            const probe = new Audio();
+            probe.preload = 'metadata';
+            probe.addEventListener('loadedmetadata', () => {
+              if (Number.isFinite(probe.duration)) entry.duration = probe.duration;
+            }, { once: true });
+            probe.src = entry.url;
+            renderCueList();
+            showToast(`音声ファイルを設定しました：${file.name}`);
+          });
+
+          const clearAudioBtn = item.querySelector('[data-act="clearAudio"]');
+          if (clearAudioBtn) {
+            clearAudioBtn.addEventListener('click', () => {
+              const prev = cueAudioUrls.get(cue.id);
+              if (prev) URL.revokeObjectURL(prev.url);
+              cueAudioUrls.delete(cue.id);
+              renderCueList();
+              showToast('カスタム音声を解除しました');
+            });
+          }
+
+          item.querySelector('[data-act="delete"]').addEventListener('click', () => {
+            const prev = cueAudioUrls.get(cue.id);
+            if (prev) URL.revokeObjectURL(prev.url);
+            cueAudioUrls.delete(cue.id);
+            state.cues.splice(idx, 1);
+            saveState();
+            renderCueList();
+          });
+
+          cueList.appendChild(item);
+        });
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // Drawer control
+      function openDrawer() {
+        drawer.classList.add('open');
+        drawerOverlay.classList.add('open');
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove('open');
+        drawerOverlay.classList.remove('open');
+      }
+
+      // Venue song player
+      function toggleSongPlay() {
+        if (!songAudio) return;
+        unlockAudio();
+        clearInterval(songFadeTimer);
+        if (songAudio.paused) {
+          songAudio.volume = state.volume;
+          songAudio.play().catch(() => {});
+          playSongBtn.textContent = '一時停止';
+          setBtnLabel(quickSongBtn, '歌を停止');
+        } else {
+          songAudio.pause();
+          playSongBtn.textContent = '再生';
+          setBtnLabel(quickSongBtn, '歌を再生');
+        }
+      }
+
+      function fadeStopSong() {
+        if (!songAudio || songAudio.paused) return;
+        clearInterval(songFadeTimer);
+        songFadeTimer = setInterval(() => {
+          if (songAudio.volume > 0.06) {
+            songAudio.volume = Math.max(0, songAudio.volume - 0.06);
+          } else {
+            clearInterval(songFadeTimer);
+            songAudio.pause();
+            songAudio.currentTime = 0;
+            songAudio.volume = state.volume;
+            playSongBtn.textContent = '再生';
+            setBtnLabel(quickSongBtn, '歌を再生');
+          }
+        }, 80);
+      }
+
+      // Bindings
+      unlockBtn.addEventListener('click', () => unlockAudio(true));
+      // Any click or key press on this page's own UI also enables audio quietly.
+      // 'click' (not pointerdown) so the dock reflows only after the pressed button received its click.
+      const quietUnlock = () => {
+        if (!audioUnlocked) unlockAudio(false);
+      };
+      document.addEventListener('click', quietUnlock, true);
+      document.addEventListener('keydown', quietUnlock, true);
+
+      dock.addEventListener('pointerenter', () => wakeDock());
+      dock.addEventListener('pointermove', () => wakeDock());
+      dock.addEventListener('focusin', () => wakeDock());
+      dock.addEventListener('pointerleave', () => wakeDock(700));
+
+      // One-line fields rendered as wrapping textareas (so nothing is cut off): no line breaks
+      document.addEventListener('keydown', (e) => {
+        if (e.isComposing || e.keyCode === 229) return; // Japanese IME conversion uses Enter
+        if (e.key === 'Enter' && e.target.classList && e.target.classList.contains('field-short')) e.preventDefault();
+      });
+      document.addEventListener('input', (e) => {
+        const el = e.target;
+        if (el.classList && el.classList.contains('field-short') && /[\r\n]/.test(el.value)) {
+          el.value = el.value.replace(/[\r\n]+/g, ' ');
+        }
+      }, true);
+      openSettingsBtn.addEventListener('click', openDrawer);
+      closeDrawerBtn.addEventListener('click', closeDrawer);
+      drawerOverlay.addEventListener('click', closeDrawer);
+      announceCloseBtn.addEventListener('click', hideOverlay);
+      announceBackdrop.addEventListener('click', (e) => {
+        if (e.target === announceBackdrop) hideOverlay();
+      });
+
+      quickSimBtn.addEventListener('click', () => {
+        if (simOffsetMs !== null) {
+          stopSimulation();
+        } else {
+          startSimulation(5);
+        }
+      });
+
+      quickTestBtn.addEventListener('click', () => {
+        const cue = state.cues.find(c => Number(c.minutesBefore) === 5) || state.cues[0];
+        if (cue) triggerCue(cue);
+      });
+
+      sim5mBtn.addEventListener('click', () => startSimulation(5));
+      sim1mBtn.addEventListener('click', () => startSimulation(1));
+      simResetBtn.addEventListener('click', stopSimulation);
+
+      fullscreenBtn.addEventListener('click', () => {
+        if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen?.().catch(() => {});
+        } else {
+          document.exitFullscreen?.().catch(() => {});
+        }
+      });
+
+      document.addEventListener('fullscreenchange', () => {
+        setBtnLabel(fullscreenBtn, document.fullscreenElement ? '全画面解除' : '全画面');
+      });
+
+      startTimeInput.addEventListener('change', () => {
+        state.startTime = startTimeInput.value || '06:30';
+        triggeredKeys.clear();
+        saveState();
+        updateClock();
+      });
+
+      hudPosSelect.addEventListener('change', () => {
+        state.hudPos = hudPosSelect.value;
+        saveState();
+        applyHudPos();
+      });
+
+      chimeSelect.addEventListener('change', () => {
+        state.chime = chimeSelect.value;
+        saveState();
+        unlockAudio();
+        playChime(state.chime);
+      });
+
+      function paintVolumeFill() {
+        const min = Number(volumeRange.min) || 0;
+        const max = Number(volumeRange.max) || 100;
+        const pct = ((Number(volumeRange.value) - min) / (max - min)) * 100;
+        volumeRange.style.setProperty('--fill', `${pct.toFixed(1)}%`);
+      }
+
+      volumeRange.addEventListener('input', () => {
+        state.volume = Number(volumeRange.value) / 100;
+        volumeVal.textContent = volumeRange.value;
+        paintVolumeFill();
+        setMasterVolume(state.volume);
+        if (songAudio) songAudio.volume = state.volume;
+        saveState();
+      });
+
+      voiceSelect.addEventListener('change', () => {
+        state.voiceURI = voiceSelect.value;
+        saveState();
+      });
+
+      addCueBtn.addEventListener('click', () => {
+        state.cues.push({
+          id: `cue-${Date.now()}`,
+          enabled: true,
+          minutesBefore: 10,
+          title: '開始10分前です',
+          sub: 'まもなく開始時刻となります。',
+          speech: 'モーニングセミナー開始10分前です。',
+          durationSec: 12
+        });
+        saveState();
+        renderCueList();
+      });
+
+      applySlideBtn.addEventListener('click', () => {
+        state.slideUrl = slideUrlInput.value.trim() || DEFAULT_SLIDE_URL;
+        state.slideDelayMs = Number(slideDelaySelect.value);
+        saveState();
+        slideFrame.src = 'about:blank';
+        setTimeout(applySlideFrame, 50);
+        showToast('スライドを更新しました');
+      });
+
+      chooseSongBtn.addEventListener('click', () => songFileInput.click());
+      songFileInput.addEventListener('change', () => {
+        const file = songFileInput.files && songFileInput.files[0];
+        if (!file) return;
+        if (songAudio) {
+          songAudio.pause();
+          URL.revokeObjectURL(songAudio.src);
+        }
+        songAudio = new Audio(URL.createObjectURL(file));
+        songAudio.volume = state.volume;
+        songAudio.addEventListener('ended', () => {
+          playSongBtn.textContent = '再生';
+          setBtnLabel(quickSongBtn, '歌を再生');
+        });
+        songFileName.textContent = file.name;
+        playSongBtn.disabled = false;
+        fadeStopSongBtn.disabled = false;
+        quickSongBtn.style.display = 'inline-flex';
+        showToast(`音源を読み込みました：${file.name}`);
+      });
+
+      playSongBtn.addEventListener('click', toggleSongPlay);
+      quickSongBtn.addEventListener('click', toggleSongPlay);
+      fadeStopSongBtn.addEventListener('click', fadeStopSong);
+
+      resetAllBtn.addEventListener('click', () => {
+        state = structuredClone(DEFAULT_STATE);
+        triggeredKeys.clear();
+        saveState();
+        syncControlsFromState();
+        applySlideFrame();
+        applyHudPos();
+        renderCueList();
+        showToast('設定を初期値に戻しました');
+      });
+
+      // Keyboard shortcuts (ignored while typing in inputs)
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser shortcuts such as Cmd+F alone
+        if (e.key === 'Escape') {
+          hideOverlay();
+          closeDrawer();
+        } else if (e.key.toLowerCase() === 's') {
+          drawer.classList.contains('open') ? closeDrawer() : openDrawer();
+        } else if (e.key.toLowerCase() === 'f') {
+          fullscreenBtn.click();
+        }
+      });
+
+      function syncControlsFromState() {
+        startTimeInput.value = state.startTime;
+        hudPosSelect.value = state.hudPos;
+        chimeSelect.value = state.chime;
+        volumeRange.value = String(Math.round(state.volume * 100));
+        volumeVal.textContent = volumeRange.value;
+        paintVolumeFill();
+        setMasterVolume(state.volume);
+        slideUrlInput.value = state.slideUrl;
+        slideDelaySelect.value = String(state.slideDelayMs);
+      }
+
+      // Initialize
+      syncControlsFromState();
+      applyOrgLabel();
+      applyHudPos();
+      applySlideFrame();
+      renderCueList();
+      populateVoices();
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+      updateClock();
+      setInterval(updateClock, 250);
+      // Decode the built-in voices up front so their length is known before the first cue
+      setTimeout(prepareBuiltinVoices, 300);
+    })();
+  </script>
+</body>
+</html>
