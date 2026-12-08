@@ -1234,6 +1234,56 @@
       padding-top: 4px;
     }
 
+    .advanced-box {
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      background: rgba(11, 16, 32, 0.35);
+      overflow: hidden;
+    }
+
+    .advanced-summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .advanced-summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .advanced-summary:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--text-primary);
+    }
+
+    .advanced-chevron {
+      width: 14px;
+      height: 14px;
+      transition: transform 0.2s ease;
+      opacity: 0.7;
+    }
+
+    .advanced-box[open] .advanced-chevron {
+      transform: rotate(180deg);
+    }
+
+    .advanced-body {
+      padding: 4px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
     /* ---------- Toast ---------- */
     .toast {
       position: fixed;
@@ -1389,25 +1439,21 @@
       </button>
       <span class="dock-sep" aria-hidden="true"></span>
     </div>
-    <button id="openSettingsBtn" class="btn" type="button" title="設定パネルを開く (S)">
+    <button id="openSettingsBtn" class="btn" type="button" title="設定パネルを開く">
       <span id="audioStatusDot" class="status-dot" aria-hidden="true"></span>
       <svg class="icon" aria-hidden="true"><use href="#i-sliders" /></svg>
       <span class="btn-label">設定</span>
     </button>
     <span class="dock-sep dock-quick" aria-hidden="true"></span>
-    <button id="quickSimBtn" class="btn dock-quick" type="button" title="5分前の10秒前から時計を進めて、自動アナウンスを体験します">
+    <button id="quickSimResetBtn" class="btn btn-danger dock-quick" type="button" style="display:none;">
       <svg class="icon" aria-hidden="true"><use href="#i-timer" /></svg>
-      <span class="btn-label">10秒後に5分前を体験</span>
-    </button>
-    <button id="quickTestBtn" class="btn dock-quick" type="button" title="5分前アナウンスをすぐ試す">
-      <svg class="icon" aria-hidden="true"><use href="#i-bell" /></svg>
-      <span class="btn-label">今すぐ5分前テスト</span>
+      <span class="btn-label">通常時刻に戻す</span>
     </button>
     <button id="quickSongBtn" class="btn dock-quick" type="button" style="display:none;">
       <svg class="icon" aria-hidden="true"><use href="#i-music" /></svg>
       <span class="btn-label">歌を再生</span>
     </button>
-    <button id="fullscreenBtn" class="btn dock-quick" type="button" title="全画面切替 (F)">
+    <button id="fullscreenBtn" class="btn dock-quick" type="button" title="全画面切替">
       <svg class="icon" aria-hidden="true"><use href="#i-maximize" /></svg>
       <span class="btn-label">全画面</span>
     </button>
@@ -1455,67 +1501,35 @@
       </button>
     </div>
     <div class="drawer-body">
-      <!-- Demo simulator -->
+      <!-- Everyday settings -->
       <section class="section">
         <div class="section-head">
-          <h2 class="section-title">動作デモ（すぐ体験）</h2>
-        </div>
-        <div class="demo-row">
-          <button id="sim5mBtn" class="btn btn-primary btn-sm" type="button">5分前の10秒前から開始</button>
-          <button id="sim1mBtn" class="btn btn-outline btn-sm" type="button">1分前の10秒前から開始</button>
-          <button id="simResetBtn" class="btn btn-danger btn-sm" type="button" style="display:none;">通常時刻に戻す</button>
-        </div>
-      </section>
-
-      <!-- Basic Schedule & Display -->
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">開始時刻・表示</h2>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="startTimeInput">開始時刻</label>
-            <input id="startTimeInput" type="time" value="06:30" />
-          </div>
-          <div class="field">
-            <label for="chimeSelect">チャイム音</label>
-            <select id="chimeSelect">
-              <option value="four">4音チャイム</option>
-              <option value="two">2音チャイム</option>
-              <option value="none">なし</option>
-            </select>
-          </div>
+          <h2 class="section-title">基本設定</h2>
         </div>
         <div class="field">
-          <label for="hudPosSelect">カウントダウンの位置</label>
-          <select id="hudPosSelect">
-            <option value="pos-br">右下（おすすめ）</option>
-            <option value="pos-tr">右上</option>
-            <option value="pos-bl">左下</option>
-            <option value="pos-tl">左上</option>
-            <option value="hidden">常時表示なし（通知のみ）</option>
-          </select>
+          <label for="startTimeInput">開始時刻</label>
+          <input id="startTimeInput" type="time" value="06:30" />
         </div>
         <div class="field">
           <label for="volumeRange">音量（<span id="volumeVal" class="volume-value">90</span>%）</label>
           <input id="volumeRange" type="range" min="10" max="100" value="90" />
         </div>
-        <div class="field">
-          <label for="voiceSelect">ブラウザ読み上げの声（文言を書き換えたタイミングで使用）</label>
-          <select id="voiceSelect"></select>
-        </div>
       </section>
 
-      <!-- Announcement Cues -->
+      <!-- Test & Demo (kept inside drawer so main screen cannot misfire) -->
       <section class="section">
         <div class="section-head">
-          <h2 class="section-title">自動アナウンス</h2>
-          <button id="addCueBtn" class="btn btn-outline btn-sm" type="button">
-            <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
-            タイミング追加
-          </button>
+          <h2 class="section-title">動作確認（テスト再生）</h2>
         </div>
-        <div id="cueList" class="cue-list"></div>
+        <div class="demo-row">
+          <button id="test5mBtn" class="btn btn-primary btn-sm" type="button">今すぐ5分前テスト</button>
+          <button id="test1mBtn" class="btn btn-outline btn-sm" type="button">今すぐ1分前テスト</button>
+        </div>
+        <div class="demo-row">
+          <button id="sim5mBtn" class="btn btn-outline btn-sm" type="button">10秒後に5分前を体験</button>
+          <button id="sim1mBtn" class="btn btn-outline btn-sm" type="button">10秒後に1分前を体験</button>
+          <button id="simResetBtn" class="btn btn-danger btn-sm" type="button" style="display:none;">通常時刻に戻す</button>
+        </div>
       </section>
 
       <!-- Venue Song Player (Rinri Song etc.) -->
@@ -1539,35 +1553,84 @@
         </div>
       </section>
 
-      <!-- Google Slides Source -->
-      <section class="section">
-        <div class="section-head">
-          <h2 class="section-title">Googleスライド</h2>
-        </div>
-        <div class="field">
-          <label for="slideUrlInput">GoogleスライドのURL（編集URLのまま貼ってOK）</label>
-          <textarea id="slideUrlInput" class="field-short is-url" rows="2" spellcheck="false" autocomplete="off"></textarea>
-        </div>
-        <div class="grid-2">
-          <div class="field">
-            <label for="slideDelaySelect">自動送り間隔</label>
-            <select id="slideDelaySelect">
-              <option value="5000">5秒</option>
-              <option value="10000" selected>10秒</option>
-              <option value="15000">15秒</option>
-              <option value="30000">30秒</option>
-              <option value="0">手動のみ</option>
-            </select>
-          </div>
-          <div class="field" style="justify-content:flex-end;">
-            <button id="applySlideBtn" class="btn btn-primary btn-sm" type="button" style="height:44px;">スライドを再読込</button>
-          </div>
-        </div>
-      </section>
+      <!-- Advanced settings folded away to prevent accidental edits -->
+      <details id="advancedBox" class="advanced-box">
+        <summary class="advanced-summary">
+          <span>詳細設定（普段は触りません）</span>
+          <svg class="advanced-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </summary>
+        <div class="advanced-body">
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">表示と音</h2>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="chimeSelect">チャイム音</label>
+                <select id="chimeSelect">
+                  <option value="four">4音チャイム</option>
+                  <option value="two">2音チャイム</option>
+                  <option value="none">なし</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="hudPosSelect">カウントダウンの位置</label>
+                <select id="hudPosSelect">
+                  <option value="pos-br">右下（おすすめ）</option>
+                  <option value="pos-tr">右上</option>
+                  <option value="pos-bl">左下</option>
+                  <option value="pos-tl">左上</option>
+                  <option value="hidden">常時表示なし（通知のみ）</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label for="voiceSelect">ブラウザ読み上げの声（文言を書き換えたタイミングで使用）</label>
+              <select id="voiceSelect"></select>
+            </div>
+          </section>
 
-      <div class="drawer-foot">
-        <button id="resetAllBtn" class="btn btn-danger btn-sm" type="button">設定を初期値に戻す</button>
-      </div>
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">自動アナウンスの編集</h2>
+              <button id="addCueBtn" class="btn btn-outline btn-sm" type="button">
+                <svg class="icon" aria-hidden="true"><use href="#i-plus" /></svg>
+                タイミング追加
+              </button>
+            </div>
+            <div id="cueList" class="cue-list"></div>
+          </section>
+
+          <section class="section">
+            <div class="section-head">
+              <h2 class="section-title">Googleスライド</h2>
+            </div>
+            <div class="field">
+              <label for="slideUrlInput">GoogleスライドのURL（編集URLのまま貼ってOK）</label>
+              <textarea id="slideUrlInput" class="field-short is-url" rows="2" spellcheck="false" autocomplete="off"></textarea>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="slideDelaySelect">自動送り間隔</label>
+                <select id="slideDelaySelect">
+                  <option value="5000">5秒</option>
+                  <option value="10000" selected>10秒</option>
+                  <option value="15000">15秒</option>
+                  <option value="30000">30秒</option>
+                  <option value="0">手動のみ</option>
+                </select>
+              </div>
+              <div class="field" style="justify-content:flex-end;">
+                <button id="applySlideBtn" class="btn btn-primary btn-sm" type="button" style="height:44px;">スライドを再読込</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="drawer-foot">
+            <button id="resetAllBtn" class="btn btn-danger btn-sm" type="button">設定を初期値に戻す</button>
+          </div>
+        </div>
+      </details>
     </div>
   </aside>
 
@@ -1668,10 +1731,11 @@
       const audioStatusDot = document.getElementById('audioStatusDot');
 
       const openSettingsBtn = document.getElementById('openSettingsBtn');
-      const quickSimBtn = document.getElementById('quickSimBtn');
-      const quickTestBtn = document.getElementById('quickTestBtn');
+      const quickSimResetBtn = document.getElementById('quickSimResetBtn');
       const quickSongBtn = document.getElementById('quickSongBtn');
       const fullscreenBtn = document.getElementById('fullscreenBtn');
+      const test5mBtn = document.getElementById('test5mBtn');
+      const test1mBtn = document.getElementById('test1mBtn');
 
       const announceBackdrop = document.getElementById('announceBackdrop');
       const announceCloseBtn = document.getElementById('announceCloseBtn');
@@ -2345,6 +2409,20 @@
         if (el.textContent !== text) el.textContent = text;
       }
 
+      // Mark cues whose time has already passed on startup / schedule change so reopening late never fires stale cues
+      function markPastCuesTriggered() {
+        const now = getNow();
+        const target = getTargetDate(now);
+        const diffSec = Math.ceil((target.getTime() - now.getTime()) / 1000);
+        const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
+        state.cues.forEach(cue => {
+          const cueSec = Number(cue.minutesBefore) * 60;
+          if (diffSec < cueSec) {
+            triggeredKeys.add(`${dayKey}:${cue.id}:real`);
+          }
+        });
+      }
+
       function updateClock() {
         const now = getNow();
         const target = getTargetDate(now);
@@ -2373,13 +2451,13 @@
           hud.classList.remove('is-soon', 'is-final');
         }
 
-        // Check cue triggers (within a 2-second window of exact cue time)
+        // Check cue triggers (30-second safety window so brief CPU stalls never miss an announcement)
         const dayKey = `${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`;
         state.cues.forEach(cue => {
           if (!cue.enabled) return;
           const cueSec = Number(cue.minutesBefore) * 60;
           const key = `${dayKey}:${cue.id}:${simOffsetMs === null ? 'real' : 'sim'}`;
-          if (diffSec <= cueSec && diffSec >= cueSec - 2 && !triggeredKeys.has(key)) {
+          if (diffSec <= cueSec && diffSec >= cueSec - 30 && !triggeredKeys.has(key)) {
             triggeredKeys.add(key);
             triggerCue(cue);
           }
@@ -2404,7 +2482,7 @@
         }
         hud.classList.add('is-demo');
         simResetBtn.style.display = 'inline-flex';
-        setBtnLabel(quickSimBtn, '通常時刻に戻す');
+        quickSimResetBtn.style.display = 'inline-flex';
         closeDrawer();
         updateClock();
         showToast(`${minutesBefore}分前の10秒前からデモを開始しました`);
@@ -2414,7 +2492,7 @@
         simOffsetMs = null;
         hud.classList.remove('is-demo');
         simResetBtn.style.display = 'none';
-        setBtnLabel(quickSimBtn, '10秒後に5分前を体験');
+        quickSimResetBtn.style.display = 'none';
         updateClock();
         showToast('通常の現在時刻に戻しました');
       }
@@ -2679,17 +2757,22 @@
         if (e.target === announceBackdrop) hideOverlay();
       });
 
-      quickSimBtn.addEventListener('click', () => {
-        if (simOffsetMs !== null) {
-          stopSimulation();
-        } else {
-          startSimulation(5);
+      quickSimResetBtn.addEventListener('click', stopSimulation);
+
+      test5mBtn.addEventListener('click', () => {
+        const cue = state.cues.find(c => Number(c.minutesBefore) === 5) || state.cues[0];
+        if (cue) {
+          closeDrawer();
+          triggerCue(cue);
         }
       });
 
-      quickTestBtn.addEventListener('click', () => {
-        const cue = state.cues.find(c => Number(c.minutesBefore) === 5) || state.cues[0];
-        if (cue) triggerCue(cue);
+      test1mBtn.addEventListener('click', () => {
+        const cue = state.cues.find(c => Number(c.minutesBefore) === 1) || state.cues[state.cues.length - 1];
+        if (cue) {
+          closeDrawer();
+          triggerCue(cue);
+        }
       });
 
       sim5mBtn.addEventListener('click', () => startSimulation(5));
@@ -2711,6 +2794,7 @@
       startTimeInput.addEventListener('change', () => {
         state.startTime = startTimeInput.value || '06:30';
         triggeredKeys.clear();
+        markPastCuesTriggered();
         saveState();
         updateClock();
       });
@@ -2800,26 +2884,24 @@
       resetAllBtn.addEventListener('click', () => {
         state = structuredClone(DEFAULT_STATE);
         triggeredKeys.clear();
+        markPastCuesTriggered();
         saveState();
         syncControlsFromState();
+        applyOrgLabel();
         applySlideFrame();
         applyHudPos();
         renderCueList();
         showToast('設定を初期値に戻しました');
       });
 
-      // Keyboard shortcuts (ignored while typing in inputs)
+      // Keyboard: only Escape to close overlay/drawer (no single-letter shortcuts that could misfire on stage)
       document.addEventListener('keydown', (e) => {
         const tag = (e.target && e.target.tagName) || '';
         if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
-        if (e.metaKey || e.ctrlKey || e.altKey) return; // leave browser shortcuts such as Cmd+F alone
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (e.key === 'Escape') {
           hideOverlay();
           closeDrawer();
-        } else if (e.key.toLowerCase() === 's') {
-          drawer.classList.contains('open') ? closeDrawer() : openDrawer();
-        } else if (e.key.toLowerCase() === 'f') {
-          fullscreenBtn.click();
         }
       });
 
@@ -2845,6 +2927,7 @@
       if ('speechSynthesis' in window) {
         window.speechSynthesis.onvoiceschanged = populateVoices;
       }
+      markPastCuesTriggered();
       updateClock();
       setInterval(updateClock, 250);
       // Decode the built-in voices up front so their length is known before the first cue
