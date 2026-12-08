@@ -1265,6 +1265,88 @@
       padding-top: 4px;
     }
 
+    .time-stepper {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 6px;
+      border-radius: var(--radius-sm);
+      background: #f8fafc;
+      border: 1px solid #dcdfe3;
+    }
+
+    .time-display {
+      text-align: center;
+      font-family: var(--font-num);
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      color: var(--ink);
+      user-select: none;
+    }
+
+    .time-step-btn {
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 6px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .time-step-btn:hover {
+      border-color: #f97316;
+      color: #ea580c;
+      background: #fff7ed;
+    }
+
+    .time-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .time-chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid #dcdfe3;
+      background: #ffffff;
+      color: #475569;
+      font-family: var(--font-num);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+    }
+
+    .time-chip:hover {
+      border-color: #cbd5e1;
+      color: var(--ink);
+      background: #f8fafc;
+    }
+
+    .time-chip.is-active {
+      border-color: #f97316;
+      background: #fff7ed;
+      color: #ea580c;
+      font-weight: 700;
+    }
+
+    .song-note {
+      font-size: 12px;
+      color: #64748b;
+      line-height: 1.5;
+    }
+
     /* Must not shrink inside the flex column: with overflow:hidden it would be squashed and clip its content instead of letting .drawer-body scroll */
     .advanced-box {
       flex-shrink: 0;
@@ -1540,9 +1622,19 @@
           <h2 class="section-title">基本設定</h2>
         </div>
         <div class="field">
-          <label for="startTimeSelect">開始時刻</label>
-          <select id="startTimeSelect"></select>
-          <div id="customTimeWrap" class="field" style="display:none;margin-top:6px;">
+          <label>開始時刻</label>
+          <div class="time-stepper">
+            <button id="timeMinusBtn" class="time-step-btn" type="button" aria-label="30分早くする">−30分</button>
+            <div id="startTimeDisplay" class="time-display">06:30</div>
+            <button id="timePlusBtn" class="time-step-btn" type="button" aria-label="30分遅くする">＋30分</button>
+          </div>
+          <div class="time-chips" role="group" aria-label="よく使う開始時刻">
+            <button class="time-chip" type="button" data-time-preset="06:00">06:00</button>
+            <button class="time-chip" type="button" data-time-preset="06:30">06:30</button>
+            <button class="time-chip" type="button" data-time-preset="07:00">07:00</button>
+            <button id="timeCustomToggleBtn" class="time-chip" type="button">細かい指定</button>
+          </div>
+          <div id="customTimeWrap" class="field" style="display:none;margin-top:8px;">
             <label for="startTimeInput">細かい開始時刻（1分単位）</label>
             <input id="startTimeInput" type="time" value="06:30" />
           </div>
@@ -1586,7 +1678,9 @@
           <div class="song-row">
             <button id="playSongBtn" class="btn btn-ok btn-sm" type="button" disabled>再生</button>
             <button id="fadeStopSongBtn" class="btn btn-danger btn-sm" type="button" disabled>フェード停止</button>
+            <button id="clearSongBtn" class="btn btn-outline btn-sm" type="button" style="display:none;">解除</button>
           </div>
+          <div class="song-note">一度選ぶとこのブラウザに保存され、次回からは選び直し不要で再生できます。</div>
         </div>
       </section>
 
@@ -1620,10 +1714,6 @@
                   <option value="hidden">常時表示なし（通知のみ）</option>
                 </select>
               </div>
-            </div>
-            <div class="field">
-              <label for="voiceSelect">ブラウザ読み上げの声（文言を書き換えたタイミングで使用）</label>
-              <select id="voiceSelect"></select>
             </div>
           </section>
 
@@ -1790,14 +1880,17 @@
       const sim5mBtn = document.getElementById('sim5mBtn');
       const sim1mBtn = document.getElementById('sim1mBtn');
       const simResetBtn = document.getElementById('simResetBtn');
-      const startTimeSelect = document.getElementById('startTimeSelect');
+      const timeMinusBtn = document.getElementById('timeMinusBtn');
+      const timePlusBtn = document.getElementById('timePlusBtn');
+      const startTimeDisplay = document.getElementById('startTimeDisplay');
+      const timeCustomToggleBtn = document.getElementById('timeCustomToggleBtn');
+      const timePresetBtns = [...document.querySelectorAll('[data-time-preset]')];
       const customTimeWrap = document.getElementById('customTimeWrap');
       const startTimeInput = document.getElementById('startTimeInput');
       const hudPosSelect = document.getElementById('hudPosSelect');
       const chimeSelect = document.getElementById('chimeSelect');
       const volumeRange = document.getElementById('volumeRange');
       const volumeVal = document.getElementById('volumeVal');
-      const voiceSelect = document.getElementById('voiceSelect');
       const cueList = document.getElementById('cueList');
       const addCueBtn = document.getElementById('addCueBtn');
 
@@ -1806,6 +1899,7 @@
       const songFileName = document.getElementById('songFileName');
       const playSongBtn = document.getElementById('playSongBtn');
       const fadeStopSongBtn = document.getElementById('fadeStopSongBtn');
+      const clearSongBtn = document.getElementById('clearSongBtn');
 
       const slideUrlInput = document.getElementById('slideUrlInput');
       const slideDelaySelect = document.getElementById('slideDelaySelect');
@@ -2299,34 +2393,8 @@
         if (source === 'tts') speakText(cue.speech);
       }
 
-      // Speech synthesis voice population (Japanese voices prioritized)
-      function populateVoices() {
-        if (!('speechSynthesis' in window)) return;
-        const voices = window.speechSynthesis.getVoices();
-        const jaVoices = voices.filter(v => /^ja/i.test(v.lang));
-        const list = jaVoices.length ? jaVoices : voices;
-
-        voiceSelect.innerHTML = '';
-        const autoOpt = document.createElement('option');
-        autoOpt.value = '';
-        autoOpt.textContent = '自動選択（日本語優先）';
-        voiceSelect.appendChild(autoOpt);
-
-        list.forEach(v => {
-          const opt = document.createElement('option');
-          opt.value = v.voiceURI;
-          opt.textContent = jaVoices.length ? v.name : `${v.name} (${v.lang})`;
-          voiceSelect.appendChild(opt);
-        });
-        voiceSelect.value = state.voiceURI || '';
-      }
-
       function pickJapaneseVoice() {
         const voices = window.speechSynthesis.getVoices();
-        if (state.voiceURI) {
-          const exact = voices.find(v => v.voiceURI === state.voiceURI);
-          if (exact) return exact;
-        }
         const preferred = ['Kyoko', 'O-Ren', 'Google 日本語', 'Nanami', 'Haruka', 'Otoya'];
         for (const name of preferred) {
           const found = voices.find(v => /^ja/i.test(v.lang) && v.name.includes(name));
@@ -2830,44 +2898,53 @@
         setBtnLabel(fullscreenBtn, document.fullscreenElement ? '全画面解除' : '全画面');
       });
 
-      const HALF_HOUR_SLOTS = [];
-      for (let h = 5; h <= 23; h++) {
-        HALF_HOUR_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
-        HALF_HOUR_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
-      }
-
-      function populateStartTimeSelect() {
-        startTimeSelect.innerHTML = '';
-        HALF_HOUR_SLOTS.forEach((slot) => {
-          const opt = document.createElement('option');
-          opt.value = slot;
-          opt.textContent = slot;
-          startTimeSelect.appendChild(opt);
-        });
-        const customOpt = document.createElement('option');
-        customOpt.value = '__custom__';
-        customOpt.textContent = '細かい時刻を指定…';
-        startTimeSelect.appendChild(customOpt);
-      }
-
       function applyStartTime(val) {
         state.startTime = val || '06:30';
         triggeredKeys.clear();
         markPastCuesTriggered();
         saveState();
+        syncStartTimeControls();
         updateClock();
       }
 
-      startTimeSelect.addEventListener('change', () => {
-        if (startTimeSelect.value === '__custom__') {
+      function stepStartTime(deltaMinutes) {
+        const [hh, mm] = (state.startTime || '06:30').split(':').map(Number);
+        const total = (hh || 0) * 60 + (mm || 0);
+        // Snap to clean 30-minute boundary in the requested direction
+        let next;
+        if (deltaMinutes > 0) {
+          next = (Math.floor(total / 30) + 1) * 30;
+        } else {
+          next = (Math.ceil(total / 30) - 1) * 30;
+        }
+        next = Math.max(0, Math.min(23 * 60 + 30, next));
+        const nh = String(Math.floor(next / 60)).padStart(2, '0');
+        const nm = String(next % 60).padStart(2, '0');
+        customTimeWrap.style.display = 'none';
+        applyStartTime(`${nh}:${nm}`);
+      }
+
+      timeMinusBtn.addEventListener('click', () => stepStartTime(-30));
+      timePlusBtn.addEventListener('click', () => stepStartTime(30));
+
+      timePresetBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          customTimeWrap.style.display = 'none';
+          applyStartTime(btn.dataset.timePreset);
+        });
+      });
+
+      timeCustomToggleBtn.addEventListener('click', () => {
+        const open = customTimeWrap.style.display !== 'none';
+        if (open) {
+          customTimeWrap.style.display = 'none';
+          syncStartTimeControls();
+        } else {
           customTimeWrap.style.display = 'flex';
+          timeCustomToggleBtn.classList.add('is-active');
           startTimeInput.value = state.startTime || '06:30';
           startTimeInput.focus();
-          return;
         }
-        customTimeWrap.style.display = 'none';
-        startTimeInput.value = startTimeSelect.value;
-        applyStartTime(startTimeSelect.value);
       });
 
       startTimeInput.addEventListener('change', () => {
@@ -2903,11 +2980,6 @@
         saveState();
       });
 
-      voiceSelect.addEventListener('change', () => {
-        state.voiceURI = voiceSelect.value;
-        saveState();
-      });
-
       addCueBtn.addEventListener('click', () => {
         state.cues.push({
           id: `cue-${Date.now()}`,
@@ -2931,27 +3003,115 @@
         showToast('スライドを更新しました');
       });
 
-      chooseSongBtn.addEventListener('click', () => songFileInput.click());
-      songFileInput.addEventListener('change', () => {
-        const file = songFileInput.files && songFileInput.files[0];
-        if (!file) return;
+      // Persist venue song locally in IndexedDB so users only pick it once per browser
+      const SONG_DB_NAME = 'rinri_ms_media_v1';
+      const SONG_STORE = 'songs';
+      const SONG_KEY = 'venue_song';
+
+      function openSongDB() {
+        return new Promise((resolve, reject) => {
+          if (!('indexedDB' in window)) return reject(new Error('no idb'));
+          const req = indexedDB.open(SONG_DB_NAME, 1);
+          req.onupgradeneeded = () => {
+            if (!req.result.objectStoreNames.contains(SONG_STORE)) {
+              req.result.createObjectStore(SONG_STORE);
+            }
+          };
+          req.onsuccess = () => resolve(req.result);
+          req.onerror = () => reject(req.error);
+        });
+      }
+
+      async function saveVenueSongToDB(name, blob) {
+        try {
+          const db = await openSongDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(SONG_STORE, 'readwrite');
+            tx.objectStore(SONG_STORE).put({ name, blob }, SONG_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch {}
+      }
+
+      async function loadVenueSongFromDB() {
+        try {
+          const db = await openSongDB();
+          const record = await new Promise((resolve, reject) => {
+            const tx = db.transaction(SONG_STORE, 'readonly');
+            const req = tx.objectStore(SONG_STORE).get(SONG_KEY);
+            req.onsuccess = () => resolve(req.result || null);
+            req.onerror = () => reject(req.error);
+          });
+          db.close();
+          if (record && record.blob) {
+            mountVenueSong(record.blob, record.name || '保存済み音源', true);
+          }
+        } catch {}
+      }
+
+      async function clearVenueSongFromDB() {
+        try {
+          const db = await openSongDB();
+          await new Promise((resolve, reject) => {
+            const tx = db.transaction(SONG_STORE, 'readwrite');
+            tx.objectStore(SONG_STORE).delete(SONG_KEY);
+            tx.oncomplete = () => resolve();
+            tx.onerror = () => reject(tx.error);
+          });
+          db.close();
+        } catch {}
+      }
+
+      function mountVenueSong(blob, name, silent = false) {
         if (songAudio) {
           songAudio.pause();
           URL.revokeObjectURL(songAudio.src);
         }
-        songAudio = new Audio(URL.createObjectURL(file));
+        songAudio = new Audio(URL.createObjectURL(blob));
         songAudio.volume = state.volume;
         songAudio.addEventListener('ended', () => {
           playSongBtn.textContent = '再生';
           setBtnLabel(quickSongBtn, '歌を再生');
         });
-        songFileName.textContent = file.name;
+        songFileName.textContent = name;
+        songFileName.title = name;
         playSongBtn.disabled = false;
         fadeStopSongBtn.disabled = false;
+        clearSongBtn.style.display = 'inline-flex';
         quickSongBtn.style.display = 'inline-flex';
-        showToast(`音源を読み込みました：${file.name}`);
+        if (!silent) showToast(`音源を保存しました：${name}`);
+      }
+
+      function unmountVenueSong() {
+        if (songAudio) {
+          clearInterval(songFadeTimer);
+          songAudio.pause();
+          URL.revokeObjectURL(songAudio.src);
+          songAudio = null;
+        }
+        songFileInput.value = '';
+        songFileName.textContent = '未選択';
+        songFileName.title = '';
+        playSongBtn.textContent = '再生';
+        playSongBtn.disabled = true;
+        fadeStopSongBtn.disabled = true;
+        clearSongBtn.style.display = 'none';
+        quickSongBtn.style.display = 'none';
+        clearVenueSongFromDB();
+        showToast('会場音源を解除しました');
+      }
+
+      chooseSongBtn.addEventListener('click', () => songFileInput.click());
+      songFileInput.addEventListener('change', () => {
+        const file = songFileInput.files && songFileInput.files[0];
+        if (!file) return;
+        mountVenueSong(file, file.name, false);
+        saveVenueSongToDB(file.name, file);
       });
 
+      clearSongBtn.addEventListener('click', unmountVenueSong);
       playSongBtn.addEventListener('click', toggleSongPlay);
       quickSongBtn.addEventListener('click', toggleSongPlay);
       fadeStopSongBtn.addEventListener('click', fadeStopSong);
@@ -2982,14 +3142,17 @@
 
       function syncStartTimeControls() {
         const val = state.startTime || '06:30';
+        startTimeDisplay.textContent = val;
         startTimeInput.value = val;
-        if (HALF_HOUR_SLOTS.includes(val)) {
-          startTimeSelect.value = val;
-          customTimeWrap.style.display = 'none';
-        } else {
-          startTimeSelect.value = '__custom__';
+        const [, mm] = val.split(':').map(Number);
+        const isHalfHour = mm === 0 || mm === 30;
+        timePresetBtns.forEach((btn) => {
+          btn.classList.toggle('is-active', btn.dataset.timePreset === val);
+        });
+        if (!isHalfHour) {
           customTimeWrap.style.display = 'flex';
         }
+        timeCustomToggleBtn.classList.toggle('is-active', customTimeWrap.style.display !== 'none');
       }
 
       function syncControlsFromState() {
@@ -3005,16 +3168,12 @@
       }
 
       // Initialize
-      populateStartTimeSelect();
       syncControlsFromState();
       applyOrgLabel();
       applyHudPos();
       applySlideFrame();
       renderCueList();
-      populateVoices();
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.onvoiceschanged = populateVoices;
-      }
+      loadVenueSongFromDB();
       markPastCuesTriggered();
       updateClock();
       setInterval(updateClock, 250);
