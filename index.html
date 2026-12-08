@@ -1540,8 +1540,12 @@
           <h2 class="section-title">基本設定</h2>
         </div>
         <div class="field">
-          <label for="startTimeInput">開始時刻</label>
-          <input id="startTimeInput" type="time" value="06:30" />
+          <label for="startTimeSelect">開始時刻</label>
+          <select id="startTimeSelect"></select>
+          <div id="customTimeWrap" class="field" style="display:none;margin-top:6px;">
+            <label for="startTimeInput">細かい開始時刻（1分単位）</label>
+            <input id="startTimeInput" type="time" value="06:30" />
+          </div>
         </div>
         <div class="field">
           <label for="volumeRange">音量（<span id="volumeVal" class="volume-value">90</span>%）</label>
@@ -1786,6 +1790,8 @@
       const sim5mBtn = document.getElementById('sim5mBtn');
       const sim1mBtn = document.getElementById('sim1mBtn');
       const simResetBtn = document.getElementById('simResetBtn');
+      const startTimeSelect = document.getElementById('startTimeSelect');
+      const customTimeWrap = document.getElementById('customTimeWrap');
       const startTimeInput = document.getElementById('startTimeInput');
       const hudPosSelect = document.getElementById('hudPosSelect');
       const chimeSelect = document.getElementById('chimeSelect');
@@ -2824,12 +2830,48 @@
         setBtnLabel(fullscreenBtn, document.fullscreenElement ? '全画面解除' : '全画面');
       });
 
-      startTimeInput.addEventListener('change', () => {
-        state.startTime = startTimeInput.value || '06:30';
+      const HALF_HOUR_SLOTS = [];
+      for (let h = 5; h <= 23; h++) {
+        HALF_HOUR_SLOTS.push(`${String(h).padStart(2, '0')}:00`);
+        HALF_HOUR_SLOTS.push(`${String(h).padStart(2, '0')}:30`);
+      }
+
+      function populateStartTimeSelect() {
+        startTimeSelect.innerHTML = '';
+        HALF_HOUR_SLOTS.forEach((slot) => {
+          const opt = document.createElement('option');
+          opt.value = slot;
+          opt.textContent = slot;
+          startTimeSelect.appendChild(opt);
+        });
+        const customOpt = document.createElement('option');
+        customOpt.value = '__custom__';
+        customOpt.textContent = '細かい時刻を指定…';
+        startTimeSelect.appendChild(customOpt);
+      }
+
+      function applyStartTime(val) {
+        state.startTime = val || '06:30';
         triggeredKeys.clear();
         markPastCuesTriggered();
         saveState();
         updateClock();
+      }
+
+      startTimeSelect.addEventListener('change', () => {
+        if (startTimeSelect.value === '__custom__') {
+          customTimeWrap.style.display = 'flex';
+          startTimeInput.value = state.startTime || '06:30';
+          startTimeInput.focus();
+          return;
+        }
+        customTimeWrap.style.display = 'none';
+        startTimeInput.value = startTimeSelect.value;
+        applyStartTime(startTimeSelect.value);
+      });
+
+      startTimeInput.addEventListener('change', () => {
+        applyStartTime(startTimeInput.value || '06:30');
       });
 
       hudPosSelect.addEventListener('change', () => {
@@ -2938,8 +2980,20 @@
         }
       });
 
+      function syncStartTimeControls() {
+        const val = state.startTime || '06:30';
+        startTimeInput.value = val;
+        if (HALF_HOUR_SLOTS.includes(val)) {
+          startTimeSelect.value = val;
+          customTimeWrap.style.display = 'none';
+        } else {
+          startTimeSelect.value = '__custom__';
+          customTimeWrap.style.display = 'flex';
+        }
+      }
+
       function syncControlsFromState() {
-        startTimeInput.value = state.startTime;
+        syncStartTimeControls();
         hudPosSelect.value = state.hudPos;
         chimeSelect.value = state.chime;
         volumeRange.value = String(Math.round(state.volume * 100));
@@ -2951,6 +3005,7 @@
       }
 
       // Initialize
+      populateStartTimeSelect();
       syncControlsFromState();
       applyOrgLabel();
       applyHudPos();
